@@ -1,1 +1,39 @@
-@import "tailwindcss";
+@import '@fontsource-variable/bricolage-grotesque';
+@import '@fontsource-variable/dm-sans';
+@import '@fontsource-variable/urbanist';
+@import 'tailwindcss';
+
+@theme {
+  --font-display: 'Bricolage Grotesque Variable', sans-serif;
+  --font-hero: 'Urbanist Variable', sans-serif;
+  --font-sans: 'DM Sans Variable', sans-serif;
+  --color-paper: #f5f0fa;
+  --color-ink: #241631;
+  --color-violet: #bda5ec;
+  --color-lime: #ddfc8c;
+  --color-muted: #60526d;
+  --color-rule: #dcd1e7;
+}
+
+@layer base {
+  html {
+    color: var(--color-ink);
+    background: var(--color-paper);
+  }
+
+  :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+  }
+
+  ::selection {
+    background: var(--color-lime);
+    color: var(--color-ink);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+}

@@ -1,0 +1,223 @@
+---
+import { getRelativeLocaleUrl } from 'astro:i18n';
+import { landingCopy, locales, type Locale } from '../content/landing';
+import Layout from '../layouts/Layout.astro';
+import HeroPattern from './HeroPattern.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const copy = landingCopy[locale];
+const languageNames = { en: 'English', es: 'Español' };
+---
+
+<Layout lang={locale} title={copy.title} description={copy.hero.description}>
+  <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-20 focus:bg-paper focus:px-4 focus:py-2">
+    {copy.skip}
+  </a>
+
+  <header class="hero-header absolute inset-x-0 top-0 z-10 flex items-center justify-between gap-3 px-4 pt-5 sm:pt-9">
+    <a
+      href={getRelativeLocaleUrl(locale)}
+      class="grid size-9 shrink-0 place-items-center rounded-md bg-[#292929] focus-visible:outline-[#292929]"
+      aria-label="Importa"
+    >
+      <span class="brand-mark" aria-hidden="true"></span>
+    </a>
+    <div class="flex items-center gap-2.5 font-mono text-[0.6875rem] font-semibold uppercase sm:gap-5 sm:text-xs">
+      <a
+        href="#approach"
+        class="grid min-h-9 place-items-center rounded-md border border-[#292929] bg-[#292929] px-2.5 text-center text-white motion-safe:transition-colors hover:bg-[#fafafa] hover:text-[#292929] focus-visible:outline-[#292929] sm:px-4"
+      >
+        {copy.hero.action}
+      </a>
+      <nav aria-label={copy.language} class="flex rounded-md bg-white/60 p-0.5">
+        {locales.map((language) => (
+          <a
+            class="grid min-h-8 min-w-8 place-items-center rounded px-1.5 text-[#505050] hover:bg-white aria-[current=page]:bg-white aria-[current=page]:text-[#262626]"
+            href={getRelativeLocaleUrl(language)}
+            hreflang={language}
+            lang={language}
+            aria-label={languageNames[language]}
+            aria-current={locale === language ? 'page' : undefined}
+          >
+            {language}
+          </a>
+        ))}
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <section class="hero relative isolate min-h-[min(100svh,38rem)] overflow-hidden px-4 pb-20 text-center sm:pb-24 md:min-h-svh" aria-labelledby="hero-title">
+      <HeroPattern />
+      <div class="relative mx-auto">
+        <p class="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 font-mono text-[0.625rem] font-semibold tracking-[0.055em] uppercase sm:text-xs">
+          <span>{copy.hero.studio}</span>
+          <span class="size-[3px] rounded-full bg-[#f33277]" aria-hidden="true"></span>
+          <span>{copy.hero.reach}</span>
+        </p>
+        <h1 class="hero-title relative mx-auto font-hero font-medium" id="hero-title">
+          <span class="hero-title-base block">{copy.hero.title}</span>
+          <span class="hero-title-tint pointer-events-none absolute inset-0 select-none" data-hero-title-tint aria-hidden="true" hidden>
+            <span class="hero-title-warp block">{copy.hero.title}</span>
+          </span>
+        </h1>
+        <p class="hero-description mx-auto max-w-[46ch] text-base leading-snug sm:text-xl">
+          {copy.hero.description}
+        </p>
+      </div>
+      <svg class="pointer-events-none absolute" width="0" height="0" aria-hidden="true" focusable="false">
+        <filter id="hero-title-warp" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB">
+          <feTurbulence type="fractalNoise" baseFrequency="0.025 0.008" numOctaves="1" seed="6" result="ripple" />
+          <!-- A neutral red channel locks X. Green values below 0.5 pull the glyphs down. -->
+          <feComponentTransfer in="ripple" result="downward-ripple">
+            <feFuncR type="linear" slope="0" intercept="0.5" />
+            <feFuncG type="linear" slope="0.48" />
+            <feFuncA type="linear" slope="0" intercept="1" />
+          </feComponentTransfer>
+          <feDisplacementMap in="SourceGraphic" in2="downward-ripple" scale="27" xChannelSelector="R" yChannelSelector="G" />
+        </filter>
+      </svg>
+    </section>
+
+    <section id="approach" class="scroll-mt-4 bg-ink py-16 text-paper sm:py-20 lg:py-24" aria-labelledby="approach-title">
+      <div class="page-width approach grid items-start">
+        <div>
+          <h2 id="approach-title" class="approach-title font-display font-bold text-balance">{copy.approach.title}</h2>
+          <p class="mt-5 max-w-[36ch] text-base leading-relaxed text-violet sm:mt-7 sm:text-lg">
+            {copy.approach.description}
+          </p>
+        </div>
+        <ul class="grid gap-x-8 gap-y-6 sm:grid-cols-2 sm:gap-y-10" role="list">
+          {copy.approach.benefits.map(({ icon, title, description }) => (
+            <li class="border-t border-violet/30 pt-5">
+              <span class:list={['benefit-icon', icon]} aria-hidden="true"></span>
+              <h3 class="mt-4 font-display text-2xl leading-tight font-semibold tracking-[-0.025em]">{title}</h3>
+              <p class="mt-2 max-w-[32ch] text-base leading-relaxed text-paper/75">{description}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  </main>
+</Layout>
+
+<style>
+  .page-width {
+    width: min(calc(100% - clamp(2rem, 8vw, 8rem)), 82rem);
+    margin-inline: auto;
+  }
+
+  .brand-mark {
+    width: 1rem;
+    aspect-ratio: 1;
+    border-radius: 50% 50% 50% 12%;
+    background: white;
+    rotate: -15deg;
+  }
+
+  .hero-header,
+  .hero {
+    color: #292929;
+  }
+
+  .hero {
+    padding-top: 5.375rem;
+    background: radial-gradient(ellipse at 50% 42%, #eee 20%, #e2e2e2 100%);
+  }
+
+  .hero-title {
+    max-inline-size: 6.05em;
+    margin-top: clamp(2.75rem, 3.45vw, 4rem);
+    font-size: clamp(2.8rem, 7.85vw, 9.375rem);
+    line-height: 0.8;
+    letter-spacing: -0.064em;
+    overflow-wrap: anywhere;
+  }
+
+  .hero-title[data-warping] .hero-title-base {
+    mask-image: linear-gradient(#000, #000), var(--title-trail);
+    mask-composite: var(--title-cutout);
+    mask-clip: no-clip;
+  }
+
+  .hero-title-tint {
+    mask-image: var(--title-trail);
+  }
+
+  .hero-title-warp {
+    color: #bb3458;
+    text-shadow: -0.037em 0.013em #51b9c4, 0.024em -0.009em #f14773;
+    filter: url('#hero-title-warp');
+  }
+
+  .hero-description {
+    margin-top: clamp(2.5rem, 3.8vw, 4.5rem);
+    color: #363636;
+  }
+
+  @media (max-width: 40rem) {
+    .hero-title {
+      font-size: clamp(2.8rem, 12.5vw, 3.15rem);
+      line-height: 0.85;
+    }
+  }
+
+  .approach {
+    gap: clamp(2.5rem, 6vw, 7rem);
+  }
+
+  .approach-title {
+    max-width: 13ch;
+    font-size: clamp(2.4rem, 5vw, 4.5rem);
+    line-height: 0.98;
+    letter-spacing: -0.055em;
+  }
+
+  .benefit-icon {
+    display: grid;
+    width: 2.625rem;
+    aspect-ratio: 1;
+    place-items: center;
+    border: 1px solid color-mix(in srgb, var(--color-lime) 40%, transparent);
+    border-radius: 0.65rem;
+    color: var(--color-lime);
+  }
+
+  .benefit-icon::before {
+    width: 1.05rem;
+    height: 1.05rem;
+    content: '';
+    border: 1.5px solid;
+  }
+
+  .delivery::before {
+    border-radius: 50% 50% 8% 50%;
+  }
+
+  .complexity::before {
+    width: 0.85rem;
+    height: 0.85rem;
+    rotate: 45deg;
+  }
+
+  .collaboration::before {
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 3px var(--color-ink), inset 0 0 0 4.5px currentColor;
+  }
+
+  .quality::before {
+    border: 0;
+    background: currentColor;
+    clip-path: polygon(50% 0, 61% 38%, 100% 50%, 61% 61%, 50% 100%, 38% 61%, 0 50%, 38% 38%);
+  }
+
+  @media (min-width: 52rem) {
+    .approach {
+      grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    }
+  }
+</style>
