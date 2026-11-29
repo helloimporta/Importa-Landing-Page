@@ -1,0 +1,80 @@
+---
+import type { Locale } from '../content/landing';
+import ApproachCards from './ApproachCards.astro';
+
+interface Props {
+  locale: Locale;
+  title: string;
+  description: string;
+}
+
+const { locale, title, description } = Astro.props;
+---
+
+<div class="approach-sequence">
+  <div class="approach-stage">
+    <slot name="hero" />
+    <!-- The anchor follows the document even while the intro is pinned. -->
+    <div id="approach" aria-hidden="true"></div>
+    <section class="approach" aria-labelledby="approach-title">
+      <div data-approach-copy>
+        <h2 id="approach-title" class="approach-title font-hero font-medium text-balance">{title}</h2>
+        <p class="approach-description">{description}</p>
+      </div>
+    </section>
+  </div>
+  <ApproachCards {locale} />
+</div>
+
+<style>
+  .approach {
+    display: grid;
+    min-block-size: 100dvh;
+    place-items: center;
+    padding: clamp(4.5rem, 10svh, 7rem) 1.25rem;
+    background: var(--page-background);
+    color: #292929;
+    text-align: center;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .approach {
+      position: sticky;
+      inset-block-end: 0;
+    }
+  }
+
+  @media (min-height: 35rem) and (prefers-reduced-motion: no-preference) {
+    .approach-sequence {
+      --intro-hold: 57svh;
+      --deck-offset: calc(-1 * (var(--intro-hold) + 35svh));
+    }
+
+    .approach-stage::after {
+      display: block;
+      block-size: var(--intro-hold);
+      content: '';
+    }
+
+    .approach {
+      inset-block-start: 0;
+    }
+  }
+
+  .approach-title {
+    max-inline-size: 10em;
+    margin-inline: auto;
+    font-size: clamp(2.625rem, 5.6vw, 6rem);
+    line-height: 0.9;
+    letter-spacing: -0.06em;
+  }
+
+  .approach-description {
+    max-inline-size: 40ch;
+    margin: clamp(1.25rem, 2.5vw, 2rem) auto 0;
+    color: #363636;
+    font-size: clamp(1rem, 1.2vw, 1.1875rem);
+    line-height: 1.4;
+    text-wrap: pretty;
+  }
+</style>

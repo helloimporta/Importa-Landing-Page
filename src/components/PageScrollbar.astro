@@ -1,0 +1,152 @@
+---
+interface Props {
+  label: string;
+}
+
+const { label } = Astro.props;
+---
+
+<div class="page-scrollbar" data-page-scrollbar hidden>
+  <div
+    class="page-scrollbar-thumb"
+    role="scrollbar"
+    tabindex="0"
+    aria-label={label}
+    aria-controls="page"
+    aria-valuenow="0"
+  ></div>
+</div>
+
+<style>
+  :global(html[data-overlay-scrollbar]) {
+    scrollbar-width: none;
+  }
+
+  .page-scrollbar {
+    position: fixed;
+    z-index: 30;
+    inset-block: 10px;
+    inset-inline-end: 0;
+    inline-size: 20px;
+    pointer-events: none;
+  }
+
+  .page-scrollbar-thumb {
+    position: absolute;
+    inset: 0 0 auto;
+    block-size: min(72px, 100%);
+    pointer-events: auto;
+    touch-action: none;
+    cursor: grab;
+  }
+
+  .page-scrollbar-thumb::before {
+    position: absolute;
+    inset: 6px 7px;
+    border-radius: 999px;
+    background: #a8a8a8;
+    box-shadow: 0 0 0 1px rgb(241 241 241 / 65%);
+    content: '';
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .page-scrollbar-thumb::before {
+      transition: inset-block 160ms ease-out, background-color 160ms ease-out;
+    }
+  }
+
+  .page-scrollbar-thumb:is(:hover, :focus-visible, [data-dragging])::before {
+    inset-block: 0;
+    background: #303030;
+  }
+
+  .page-scrollbar-thumb[data-dragging] {
+    cursor: grabbing;
+  }
+
+  .page-scrollbar-thumb:focus-visible {
+    outline: none;
+  }
+
+  .page-scrollbar-thumb:focus-visible::before {
+    outline: 2px solid #646464;
+    outline-offset: 2px;
+  }
+</style>
+
+<script>
+  function attachScrollbar(root: Element, track: HTMLElement, thumb: HTMLElement) {
+    const desktop = matchMedia('(hover: hover) and (pointer: fine) and (forced-colors: none)');
+    let scrollRange = 0;
+    let thumbTravel = 0;
+    let grabOffset = 0;
+
+    function updatePosition() {
+      if (track.hidden) return;
+
+      const progress = Math.min(1, Math.max(0, root.scrollTop / scrollRange));
+      thumb.style.transform = `translateY(${progress * thumbTravel}px)`;
+      thumb.setAttribute('aria-valuenow', String(Math.round(progress * 100)));
+    }
+
+    function updateSize() {
+      root.toggleAttribute('data-overlay-scrollbar', desktop.matches);
+      const { clientHeight, scrollHeight } = root;
+      scrollRange = scrollHeight - clientHeight;
+      track.hidden = !desktop.matches || scrollRange <= 0;
+      if (track.hidden) return;
+
+      thumbTravel = track.clientHeight - thumb.offsetHeight;
+      updatePosition();
+    }
+
+    thumb.addEventListener('pointerdown', (event) => {
+      if (!event.isPrimary || event.button !== 0) return;
+
+      grabOffset = event.clientY - thumb.getBoundingClientRect().top;
+      thumb.setPointerCapture(event.pointerId);
+      thumb.dataset.dragging = '';
+    });
+
+    thumb.addEventListener('lostpointercapture', () => {
+      delete thumb.dataset.dragging;
+    });
+
+    thumb.addEventListener('pointermove', (event) => {
+      if (!thumb.hasPointerCapture(event.pointerId) || thumbTravel <= 0) return;
+
+      const offset = event.clientY - track.getBoundingClientRect().top - grabOffset;
+      root.scrollTo({ top: (offset / thumbTravel) * scrollRange, behavior: 'instant' });
+    });
+
+    thumb.addEventListener('keydown', (event) => {
+      const { clientHeight, scrollTop } = root;
+      const targets = {
+        ArrowUp: scrollTop - 40,
+        ArrowDown: scrollTop + 40,
+        PageUp: scrollTop - clientHeight,
+        PageDown: scrollTop + clientHeight,
+        Home: 0,
+        End: scrollRange,
+      };
+      const top = targets[event.key as keyof typeof targets];
+      if (top === undefined) return;
+
+      event.preventDefault();
+      root.scrollTo({ top, behavior: 'instant' });
+    });
+
+    desktop.addEventListener('change', updateSize);
+    window.addEventListener('resize', updateSize);
+    window.addEventListener('scroll', updatePosition, { passive: true });
+    new ResizeObserver(updateSize).observe(document.body);
+    updateSize();
+  }
+
+  const root = document.scrollingElement;
+  const track = document.querySelector<HTMLElement>('[data-page-scrollbar]');
+  const thumb = track?.querySelector<HTMLElement>('[role="scrollbar"]');
+  if (root && track && thumb && CSS.supports('scrollbar-width', 'none')) {
+    attachScrollbar(root, track, thumb);
+  }
+</script>

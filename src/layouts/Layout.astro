@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import PageScrollbar from '../components/PageScrollbar.astro';
 
 interface Props {
 	lang: 'en' | 'es';
@@ -11,7 +12,7 @@ const { lang, title, description } = Astro.props;
 ---
 
 <!doctype html>
-<html lang={lang}>
+<html id="page" lang={lang}>
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width" />
@@ -27,5 +28,6 @@ const { lang, title, description } = Astro.props;
 	</head>
 	<body>
 		<slot />
+		<PageScrollbar label={lang === 'es' ? 'Desplazamiento de la página' : 'Page scroll'} />
 	</body>
 </html>

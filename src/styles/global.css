@@ -17,8 +17,9 @@
 
 @layer base {
   html {
+    --page-background: #f1f1f1;
     color: var(--color-ink);
-    background: var(--color-paper);
+    background: var(--page-background);
   }
 
   :focus-visible {

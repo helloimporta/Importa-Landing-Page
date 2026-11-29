@@ -1,0 +1,269 @@
+---
+import { approachCards, type Locale } from '../content/landing';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+---
+
+<ul class="card-stack" data-card-stack role="list" aria-labelledby="approach-title" style={{ '--card-count': approachCards.length }}>
+  {approachCards.map(({ principle, image, surface, description }, index) => (
+    <li class="approach-card" style={{ '--card-index': index, '--card-surface': surface }}>
+      <div class="card-face">
+        <div class="card-art" data-principle={principle} style={{ '--art-image': `url("${image}")` }}>
+          <img src={image} alt="" width="960" height="720" loading="lazy" decoding="async" />
+          <div class="art-effect" aria-hidden="true">
+            {principle === 'Build' && <><span></span><span></span><span></span><span></span></>}
+          </div>
+        </div>
+        <div class="card-copy">
+          <h3 class="font-hero font-medium text-balance" lang="en">{principle}</h3>
+          <p>{description[locale]}</p>
+        </div>
+      </div>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .card-stack {
+    position: relative;
+    z-index: 0;
+    display: grid;
+    gap: 1.5rem;
+    inline-size: min(calc(100% - clamp(1.5rem, 8vw, 6rem)), 68rem);
+    margin-inline: auto;
+    margin-block-start: var(--deck-offset, 0px);
+    padding-block: clamp(1.5rem, 6svh, 4rem) clamp(3rem, 8svh, 6rem);
+  }
+
+  .approach-card {
+    display: grid;
+  }
+
+  .card-face {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    gap: clamp(1.5rem, 3vw, 3.5rem);
+    align-items: start;
+    padding: clamp(1rem, 2.4vw, 2rem);
+    border: 1px solid #29292924;
+    border-radius: clamp(1rem, 2.25vw, 1.75rem);
+    background: var(--card-surface);
+    color: #292929;
+    box-shadow: 0 12px 28px #29292912;
+    transform-origin: center bottom;
+  }
+
+  .card-art {
+    --art-progress: 1;
+    position: relative;
+    overflow: hidden;
+    inline-size: 100%;
+    block-size: min(52vw, 34svh, 19rem);
+    border-radius: 0.75rem;
+    background: #29292912;
+  }
+
+  .card-art img {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+
+  .art-effect {
+    display: none;
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .card-stack[data-animated] .art-effect {
+    display: block;
+  }
+
+  [data-principle='Understand'] .art-effect {
+    inset: 14%;
+    border: 1px solid #ffffffe0;
+    box-shadow: 0 0 0 100px #1113;
+  }
+
+  [data-principle='Understand'] .art-effect::after {
+    position: absolute;
+    inset: calc(8% + 84% * var(--art-progress)) 0 auto;
+    block-size: 2px;
+    background: #ff6ba0;
+    box-shadow: 0 0 14px #f33277;
+    content: '';
+  }
+
+  [data-principle='Design'] .art-effect {
+    inset: 14%;
+    border: 1px solid #b8d8fd;
+    background:
+      linear-gradient(#b8d8fd55 1px, transparent 1px) 0 0 / 20% 20%,
+      linear-gradient(90deg, #b8d8fd55 1px, transparent 1px) 0 0 / 20% 20%;
+    opacity: calc(0.85 - 0.35 * var(--art-progress));
+    transform: rotate(calc(-9deg * (1 - var(--art-progress)))) scale(calc(0.8 + 0.2 * var(--art-progress)));
+  }
+
+  .card-stack[data-animated] [data-principle='Build'] img {
+    visibility: hidden;
+  }
+
+  [data-principle='Build'] .art-effect span {
+    position: absolute;
+    inset: 0;
+    background: var(--art-image) center / cover;
+    clip-path: var(--tile-clip);
+    transform: translate(
+      calc(var(--tile-x) * (1 - var(--art-progress))),
+      calc(var(--tile-y) * (1 - var(--art-progress)))
+    );
+  }
+
+  [data-principle='Build'] .art-effect span:nth-child(1) {
+    --tile-x: -6%;
+    --tile-y: -8%;
+    --tile-clip: inset(0 49.9% 49.9% 0);
+  }
+
+  [data-principle='Build'] .art-effect span:nth-child(2) {
+    --tile-x: 6%;
+    --tile-y: -8%;
+    --tile-clip: inset(0 0 49.9% 49.9%);
+  }
+
+  [data-principle='Build'] .art-effect span:nth-child(3) {
+    --tile-x: -6%;
+    --tile-y: 8%;
+    --tile-clip: inset(49.9% 49.9% 0 0);
+  }
+
+  [data-principle='Build'] .art-effect span:nth-child(4) {
+    --tile-x: 6%;
+    --tile-y: 8%;
+    --tile-clip: inset(49.9% 0 0 49.9%);
+  }
+
+  [data-principle='Improve'] .art-effect {
+    --comparison-edge: calc(100% * var(--art-progress));
+  }
+
+  [data-principle='Improve'] .art-effect::before,
+  [data-principle='Improve'] .art-effect::after {
+    position: absolute;
+    content: '';
+  }
+
+  [data-principle='Improve'] .art-effect::before {
+    inset: 0;
+    background: var(--art-image) center / cover;
+    clip-path: inset(0 0 0 var(--comparison-edge));
+    filter: grayscale(1) contrast(0.75);
+  }
+
+  [data-principle='Improve'] .art-effect::after {
+    inset: 0 auto 0 var(--comparison-edge);
+    inline-size: 2px;
+    background: #fff;
+  }
+
+  .card-copy h3 {
+    font-size: clamp(2rem, 4.2vw, 3.75rem);
+    line-height: 0.94;
+    letter-spacing: -0.055em;
+  }
+
+  .card-copy p {
+    max-inline-size: 32ch;
+    margin-block-start: 0.875rem;
+    font-size: clamp(0.9375rem, 1.3vw, 1.125rem);
+    line-height: 1.45;
+  }
+
+  @media (min-width: 48rem) {
+    .card-face {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+      grid-template-rows: auto;
+      align-items: end;
+    }
+
+    .card-art {
+      grid-area: 1 / 2;
+      block-size: clamp(13rem, 45svh, 28rem);
+    }
+
+    .card-copy {
+      grid-area: 1 / 1;
+      padding: 0 0 0.5rem 0.5rem;
+    }
+  }
+
+  @media (min-height: 35rem) and (prefers-reduced-motion: no-preference) {
+    .card-stack {
+      grid-template-rows: repeat(var(--card-count), 1fr) 42svh;
+      gap: clamp(3.5rem, 12svh, 8rem);
+    }
+
+    /* Keep room below the last card so the entire stack can settle. */
+    .card-stack::after {
+      content: '';
+    }
+
+    .approach-card {
+      --stack-top: clamp(5rem, 10vw, 6.75rem);
+      --stack-step: clamp(0.5rem, 1vw, 0.875rem);
+
+      position: sticky;
+      inset-block-start: calc(var(--stack-top) + var(--card-index) * var(--stack-step));
+    }
+  }
+</style>
+
+<script>
+  import gsap from 'gsap';
+  import ScrollTrigger from 'gsap/ScrollTrigger';
+
+  gsap.registerPlugin(ScrollTrigger);
+
+  const stack = document.querySelector<HTMLElement>('[data-card-stack]');
+  if (stack) {
+    gsap.matchMedia().add('(min-height: 35rem) and (prefers-reduced-motion: no-preference)', () => {
+      const cards = stack.querySelectorAll<HTMLElement>('.approach-card');
+      const intro = stack.closest('.approach-sequence')?.querySelector<HTMLElement>('[data-approach-copy]');
+
+      cards.forEach((card, index) => {
+        const face = card.querySelector<HTMLElement>('.card-face')!;
+        const art = card.querySelector<HTMLElement>('.card-art')!;
+        // The sticky cards share equal grid rows. Measure from the unpinned list.
+        const rowStart = () => {
+          const { paddingBlockStart, rowGap } = getComputedStyle(stack);
+          return parseFloat(paddingBlockStart) + index * (card.offsetHeight + parseFloat(rowGap));
+        };
+
+        const timeline = gsap.timeline({
+          scrollTrigger: {
+            trigger: stack,
+            start: () => `${rowStart()}px 100%`,
+            end: () => `${rowStart()}px 26%`,
+            scrub: 0.4,
+          },
+        })
+          .fromTo(face, { y: 36, scale: 0.97 }, { y: 0, scale: 1, duration: 0.9, ease: 'power2.out' }, 0)
+          .fromTo(art, { '--art-progress': 0 }, { '--art-progress': 1, duration: 1, ease: 'power2.inOut' }, 0);
+
+        if (index === 0 && intro) {
+          timeline.fromTo(intro, { opacity: 1 }, { opacity: 0, duration: 0.18, ease: 'power1.inOut' }, 0.82);
+        }
+      });
+
+      stack.dataset.animated = '';
+      return () => { delete stack.dataset.animated; };
+    });
+
+    document.fonts.ready.then(() => ScrollTrigger.refresh());
+  }
+</script>
