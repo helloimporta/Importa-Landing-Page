@@ -62,11 +62,14 @@ export const landingCopy = {
         'We join your team when the work has to land. Bring us in for rebrands, campaigns and product launches where the details matter.',
     },
     studio: {
-      title: 'From concept to the browser.',
-      description:
-        'Your team leads the creative direction. We join you to prototype interactions, build the site, and support the launch.',
+      title: 'Engineering for real work.',
+      principles: [
+        'We listen to the people who do the work.',
+        'We test ideas with you before we integrate, automate, or build custom software.',
+        'We improve the solution based on real use.',
+      ],
       quote: {
-        text: 'A site should feel as good to use as it looks.',
+        text: 'A good solution makes work easier for the people who use it.',
         attribution: 'Importa, a note from the studio',
       },
     },
@@ -94,11 +97,14 @@ export const landingCopy = {
         'Nos sumamos a tu equipo en proyectos donde cada detalle cuenta, desde renovaciones de marca y campañas hasta lanzamientos de producto.',
     },
     studio: {
-      title: 'De la idea al navegador.',
-      description:
-        'Tu equipo lleva la dirección creativa. Nos sumamos para prototipar interacciones, desarrollar el sitio y acompañar el lanzamiento.',
+      title: 'Ingeniería para el trabajo real.',
+      principles: [
+        'Escuchamos a quienes hacen el trabajo.',
+        'Probamos contigo qué integrar, automatizar o desarrollar a medida.',
+        'Mejoramos a partir del uso real.',
+      ],
       quote: {
-        text: 'Un sitio debe sentirse tan cuidado al usarlo como al verlo.',
+        text: 'Una buena solución hace más fácil el trabajo de quienes la usan.',
         attribution: 'Importa, nota del estudio',
       },
     },
