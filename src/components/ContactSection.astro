@@ -4,35 +4,62 @@ import HeroPattern from './HeroPattern.astro';
 interface Props {
   title: string;
   action: string;
+  bookingAction: string;
   email: string;
 }
 
-const { title, action, email } = Astro.props;
+const { title, action, bookingAction, email } = Astro.props;
 
-const towerLevels = [
-  { columns: 27, rows: 2 },
-  { columns: 23, rows: 9 },
-  { columns: 19, rows: 9 },
-  { columns: 13, rows: 8 },
-  { columns: 7, rows: 5 },
-  { columns: 1, rows: 4 },
-  { columns: 1, rows: 1 },
+// Each number is the height of a stack, from the back row to the front.
+const stacks = [
+  [1, 1, 2, 3, 4, 4, 3],
+  [1, 2, 3, 3, 3, 2, 1],
+  [1, 1, 2, 2, 2],
 ];
-const towerRows = towerLevels.reduce((height, level) => height + level.rows, 0);
+const blocks = stacks.flatMap((row, depth) => row.flatMap((height, column) =>
+  Array.from({ length: height }, (_, level) => ({
+    x: (column - depth) / 2,
+    y: (column + depth) / 4 - level / 2,
+    depth: column + depth,
+    level,
+    delay: 16 * column + 12 * depth + 210 * level,
+    dark: (column === 2 || column === 5) && level === height - 1,
+  })),
+));
+
+// Draw the back stacks first so the nearer faces overlap them.
+blocks.sort((a, b) => a.depth - b.depth || a.level - b.level);
+const left = Math.min(...blocks.map(({ x }) => x));
+const top = Math.min(...blocks.map(({ y }) => y));
+const width = Math.max(...blocks.map(({ x }) => x)) - left + 1;
+const height = Math.max(...blocks.map(({ y }) => y)) - top + 1;
 ---
 
 <section class="contact relative isolate overflow-hidden" data-contact-cta aria-labelledby="contact-title">
   <HeroPattern />
-  <div class="construction" aria-hidden="true">
-    <div class="tower" data-construction style={{ '--tower-width': towerLevels[0].columns, '--tower-height': towerRows }}>
-      {towerLevels.map(({ columns, rows }, step) => (
-        <span class="tower-level" style={{ '--columns': columns, '--rows': rows, '--step': step }}></span>
+  <div class="construction" data-construction aria-hidden="true">
+    <div class="construction-stage" style={{ '--stage-width': width, '--stage-height': height }}>
+      {blocks.map((block) => (
+        <div class="block" style={{
+          '--x': block.x - left,
+          '--y': block.y - top,
+          '--delay': `${block.delay}ms`,
+        }}>
+          <span class:list={['block-faces', { dark: block.dark, light: block.level % 2 === 0 && !block.dark }]}>
+            <span class="block-top"></span>
+            <span class="block-left"></span>
+            <span class="block-right"></span>
+          </span>
+        </div>
       ))}
     </div>
   </div>
   <div class="contact-copy relative">
     <h2 id="contact-title" class="contact-title font-hero font-medium text-balance">{title}</h2>
-    <a class="contact-action font-mono focus-visible:outline-[#292929]" href={`mailto:${email}`}>{action}</a>
+    <div class="contact-actions">
+      <a class="contact-action font-mono focus-visible:outline-[#292929]" href={`mailto:${email}`} data-contact-email>{action}</a>
+      <a class="contact-action contact-action-secondary font-mono focus-visible:outline-[#292929]" href="https://cal.com/importa">{bookingAction}</a>
+    </div>
   </div>
 </section>
 
@@ -56,45 +83,72 @@ const towerRows = towerLevels.reduce((height, level) => height + level.rows, 0);
   }
 
   .construction {
-    position: relative;
-    display: grid;
     container-type: size;
+    display: grid;
+    align-items: center;
     justify-items: end;
-    align-items: end;
-    min-block-size: 0;
+    justify-self: end;
+    inline-size: min(100%, 48rem);
     pointer-events: none;
   }
 
-  .tower {
-    display: flex;
-    flex-direction: column-reverse;
-    align-items: center;
-    inline-size: min(58%, 16rem, 66cqh);
-    aspect-ratio: var(--tower-width) / var(--tower-height);
-    margin-inline-end: clamp(1rem, 9vw, 9rem);
+  .construction-stage {
+    --stage-depth: calc(var(--stage-height) + 0.48);
+    --block-size: min(calc(100cqi / var(--stage-width)), calc(100cqb / var(--stage-depth)), clamp(5rem, 9vw, 9rem));
+    position: relative;
+    inline-size: calc(var(--block-size) * var(--stage-width));
+    block-size: calc(var(--block-size) * var(--stage-depth));
+    filter: drop-shadow(0 0.6rem 0.5rem #29292920);
   }
 
-  .tower-level {
-    flex: none;
-    inline-size: calc(100% * var(--columns) / var(--tower-width));
-    block-size: calc(100% * var(--rows) / var(--tower-height));
-    background-image: radial-gradient(circle closest-side, #292929 42%, transparent 57%);
-    background-size: calc(100% / var(--columns)) calc(100% / var(--rows));
-  }
-
-  .tower-level:last-child {
-    display: grid;
-    place-items: center;
-    background: none;
-  }
-
-  .tower-level:last-child::after {
-    inline-size: 55%;
+  .block {
+    position: absolute;
+    inset-inline-start: calc(var(--x) * var(--block-size));
+    inset-block-start: calc((var(--y) + 0.48) * var(--block-size));
+    inline-size: var(--block-size);
     aspect-ratio: 1;
-    border: 1px solid #292929;
-    border-radius: 50%;
-    background: var(--color-lime);
-    content: '';
+  }
+
+  .block-faces {
+    --top-face: #dddde1;
+    --left-face: #c2c2c9;
+    --right-face: #a5a5af;
+    position: absolute;
+    inset: 0;
+    scale: 0.985;
+  }
+
+  .block-faces.light {
+    --top-face: #f8f8f9;
+    --left-face: #dcdce0;
+    --right-face: #bdbdc5;
+  }
+
+  .block-faces.dark {
+    --top-face: #c1c1c9;
+    --left-face: #9f9faa;
+    --right-face: #7c7c88;
+  }
+
+  .block-faces > span {
+    position: absolute;
+    inset: 0;
+  }
+
+  .block-top {
+    z-index: 1;
+    background: var(--top-face);
+    clip-path: polygon(50% 0, 100% 25%, 50% 51%, 0 25%);
+  }
+
+  .block-left {
+    background: var(--left-face);
+    clip-path: polygon(0 25%, 51% 50%, 51% 99.5%, 50% 100%, 0 75%);
+  }
+
+  .block-right {
+    background: var(--right-face);
+    clip-path: polygon(50% 50%, 100% 25%, 100% 75%, 50% 100%);
   }
 
   .contact-copy {
@@ -114,6 +168,14 @@ const towerRows = towerLevels.reduce((height, level) => height + level.rows, 0);
     max-inline-size: 8em;
   }
 
+  .contact-actions {
+    display: flex;
+    flex: none;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    max-inline-size: 100%;
+  }
+
   .contact-action {
     display: inline-grid;
     flex: none;
@@ -129,23 +191,27 @@ const towerRows = towerLevels.reduce((height, level) => height + level.rows, 0);
     text-transform: uppercase;
   }
 
-  .contact-action:hover {
+  .contact-action:hover,
+  .contact-action-secondary {
     background: #fafafa;
     color: #292929;
   }
 
+  .contact-action-secondary:hover {
+    background: #292929;
+    color: #fff;
+  }
+
   @media (max-width: 43rem) {
-    .construction {
-      place-items: center;
-    }
-
-    .tower {
-      margin-inline-end: 0;
-    }
-
     .contact-copy {
       flex-direction: column;
       align-items: start;
+    }
+  }
+
+  @media (max-width: 22rem) {
+    .contact-action {
+      padding-inline: 0.625rem;
     }
   }
 
@@ -168,11 +234,6 @@ const towerRows = towerLevels.reduce((height, level) => height + level.rows, 0);
 
     .construction {
       grid-area: 1 / 2;
-      place-items: center;
-    }
-
-    .tower {
-      margin-inline-end: 0;
     }
 
     .contact-copy {
@@ -188,33 +249,29 @@ const towerRows = towerLevels.reduce((height, level) => height + level.rows, 0);
       transition: color 150ms ease, background-color 150ms ease;
     }
 
-    [data-state='waiting'] .tower-level {
+    [data-build-state='waiting'] .block {
       opacity: 0;
     }
 
-    [data-state='building'] .tower-level {
-      --level-time: 185ms;
-      animation: stack-level var(--level-time) calc(var(--step) * var(--level-time)) steps(var(--rows)) both;
-    }
-
-    [data-state='building'] .tower-level:last-child::after {
-      animation: beacon-pulse 3.2s calc((var(--step) + 1) * var(--level-time)) ease-in-out infinite;
-      animation-play-state: paused;
-    }
-
-    [data-visible] .tower-level:last-child::after {
-      animation-play-state: running;
+    [data-build-state='building'] .block {
+      animation: place-block 470ms var(--delay) cubic-bezier(0.52, 0, 0.85, 0.55) both;
     }
   }
 
-  @keyframes stack-level {
-    from { clip-path: inset(100% 0 0); }
-    to { clip-path: inset(0); }
-  }
+  @keyframes place-block {
+    from {
+      opacity: 0;
+      translate: 0 -44%;
+    }
 
-  @keyframes beacon-pulse {
-    0%, 58%, 100% { transform: scale(1); }
-    29% { transform: scale(1.65); }
+    24% {
+      opacity: 1;
+    }
+
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
   }
 </style>
 
@@ -230,6 +287,7 @@ const towerRows = towerLevels.reduce((height, level) => height + level.rows, 0);
   const track = contact?.closest<HTMLElement>('[data-contact-cta-track]');
   const footer = document.querySelector<HTMLElement>('[data-site-footer]');
   const construction = contact?.querySelector<HTMLElement>('[data-construction]');
+  const action = contact?.querySelector<HTMLAnchorElement>('[data-contact-email]');
 
   if (contact && footer) {
     const reserveFooterSpace = () => {
@@ -276,20 +334,20 @@ const towerRows = towerLevels.reduce((height, level) => height + level.rows, 0);
     });
   }
 
-  if (construction) {
+  if (construction && action) {
     gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
-      construction.dataset.state = 'waiting';
+      construction.dataset.buildState = 'waiting';
+      const visibility = 0.15;
       const observer = new IntersectionObserver(([entry]) => {
-        const visible = entry.isIntersecting && entry.intersectionRatio >= 0.3;
-        construction.toggleAttribute('data-visible', visible);
-        if (visible) construction.dataset.state = 'building';
-      }, { threshold: 0.3 });
-      observer.observe(construction);
+        if (entry.intersectionRatio < visibility) return;
+        construction.dataset.buildState = 'building';
+        observer.disconnect();
+      }, { threshold: visibility });
+      observer.observe(action);
 
       return () => {
         observer.disconnect();
-        delete construction.dataset.state;
-        delete construction.dataset.visible;
+        delete construction.dataset.buildState;
       };
     });
   }

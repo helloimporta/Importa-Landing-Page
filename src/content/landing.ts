@@ -85,6 +85,7 @@ export const landingCopy = {
     contact: {
       title: 'What would make work easier for your team?',
       action: 'Email us',
+      bookingAction: 'Book a call',
     },
   },
   es: {
@@ -123,6 +124,7 @@ export const landingCopy = {
     contact: {
       title: '¿Qué le facilitaría el trabajo a tu equipo?',
       action: 'Escríbenos',
+      bookingAction: 'Agenda una reunión',
     },
   },
 };
