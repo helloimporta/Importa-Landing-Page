@@ -146,22 +146,64 @@ const { locale } = Astro.props;
       { side: -1, lift: -0.16, tilt: -24, rest: 1.7 },
     ];
 
-    gsap.matchMedia().add('(min-height: 35rem) and (prefers-reduced-motion: no-preference)', () => {
+    const cards = Array.from(stack.querySelectorAll<HTMLElement>('.approach-card'));
+    const media = gsap.matchMedia();
+
+    media.add('(prefers-reduced-motion: no-preference)', () => {
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(({ target, isIntersecting }) => {
+          (target as HTMLElement).style.setProperty('--art-idle', isIntersecting ? 'running' : 'paused');
+        });
+      }, { threshold: 0.15 });
+
+      // The deck manages its own active card; this observer is only for the list.
+      const deckQuery = window.matchMedia('(min-width: 48rem) and (min-height: 35rem) and (hover: hover) and (pointer: fine)');
+      const updateList = () => {
+        observer.disconnect();
+        cards.forEach((card) => card.style.removeProperty('--art-idle'));
+        if (!deckQuery.matches) cards.forEach((card) => observer.observe(card));
+      };
+      updateList();
+      deckQuery.addEventListener('change', updateList);
+      return () => {
+        deckQuery.removeEventListener('change', updateList);
+        observer.disconnect();
+        cards.forEach((card) => card.style.removeProperty('--art-idle'));
+      };
+    });
+
+    media.add('(min-width: 48rem) and (min-height: 35rem) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)', () => {
       sequence.dataset.animated = '';
       stack.dataset.animated = '';
 
+      let sceneVisible = false;
+      const updateActiveArt = () => {
+        const time = timeline.time();
+        const active = Math.min(cards.length - 1, Math.floor((time - 1.43) / 1.36));
+        cards.forEach((card, index) => card.style.setProperty('--art-idle', sceneVisible && index === active ? 'running' : 'paused'));
+      };
+      const observer = new IntersectionObserver(([entry]) => {
+        sceneVisible = entry.isIntersecting;
+        updateActiveArt();
+      }, { threshold: 0 });
+      observer.observe(stage);
+
       const timeline = gsap.timeline({
+        onUpdate: updateActiveArt,
         scrollTrigger: {
           trigger: anchor,
           start: 'top top',
           endTrigger: sequence,
           end: 'bottom bottom',
-          scrub: 0.42,
+          scrub: 0.25,
           invalidateOnRefresh: true,
+          onLeave: (trigger) => {
+            trigger.getTween()?.progress(1);
+            trigger.animation?.progress(1);
+          },
         },
       });
 
-      const cards = stack.querySelectorAll<HTMLElement>('.approach-card');
       cards.forEach((card, index) => {
         const art = card.querySelector<HTMLElement>('.card-art')!;
         const { side, lift, tilt, rest } = paths[index % paths.length];
@@ -174,12 +216,12 @@ const { locale } = Astro.props;
           .addLabel(label, 0.38 + index * 1.36)
           .set(card, { opacity: 1, pointerEvents: 'auto' }, label)
           .fromTo(card, {
-            x: () => side * (stage.clientWidth / 2 + card.offsetWidth * 0.68 + 48),
+            x: () => side * (stage.clientWidth / 2 + card.offsetWidth * 0.3),
             y: () => stage.clientHeight * lift,
             rotation: tilt,
             scale: 0.9,
           }, {
-            x: () => restingX() + side * 24,
+            x: () => restingX() + side * 10,
             y: restingY - 15,
             rotation: rest + side * 4,
             scale: 1.025,
@@ -195,17 +237,19 @@ const { locale } = Astro.props;
             duration: 0.29,
             ease: 'power2.out',
           }, `${label}+=0.76`)
-          .to(art, { '--art-progress': 1, duration: 0.88, ease: 'power2.inOut' }, artStart)
-          .set(card, { '--art-idle': 'running' }, `${label}+=0.86`);
+          .to(art, { '--art-progress': 1, duration: 0.88, ease: 'power2.inOut' }, artStart);
 
-        if (index > 0) {
-          timeline.set(cards[index - 1], { '--art-idle': 'paused' }, artStart);
-        } else {
-          timeline.to(intro, { opacity: 0, duration: 0.24, ease: 'power1.inOut' }, `${label}+=0.77`);
+        if (index === 0) {
+          timeline.to(intro, { opacity: 0, duration: 0.35, ease: 'power1.inOut' }, label);
         }
       });
 
+      // A real timeline segment reserves the final portion of the scroll for reading.
+      timeline.to({}, { duration: 0.8 });
+
       return () => {
+        observer.disconnect();
+        cards.forEach((card) => card.style.removeProperty('--art-idle'));
         delete sequence.dataset.animated;
         delete stack.dataset.animated;
       };

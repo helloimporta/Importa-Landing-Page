@@ -110,6 +110,31 @@ const Picker = kind === 'select' ? 'enquiry-select' : 'div';
     display: block;
   }
 
+  @media (prefers-reduced-motion: no-preference) {
+    .picker-panel:popover-open[data-picker-side] {
+      animation: reveal-picker 150ms ease-out both;
+    }
+
+    .picker-panel[data-picker-side='below'] {
+      --picker-reveal-offset: -4px;
+    }
+
+    .picker-panel[data-picker-side='above'] {
+      --picker-reveal-offset: 4px;
+    }
+
+    @keyframes reveal-picker {
+      from {
+        opacity: 0;
+        transform: translateY(var(--picker-reveal-offset));
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  }
+
   [data-enquiry-picker='date'] .picker-panel {
     inline-size: 18rem;
     padding: 0.625rem;
@@ -138,6 +163,7 @@ const Picker = kind === 'select' ? 'enquiry-select' : 'div';
       const top = openBelow ? anchor.bottom + gap : anchor.top - gap - popup.offsetHeight;
       popup.style.setProperty('--picker-left', `${Math.max(gutter, left)}px`);
       popup.style.setProperty('--picker-top', `${Math.max(gutter, top)}px`);
+      popup.dataset.pickerSide = openBelow ? 'below' : 'above';
     };
 
     const trackPopup = () => {
@@ -146,7 +172,9 @@ const Picker = kind === 'select' ? 'enquiry-select' : 'div';
     };
 
     popup.addEventListener('beforetoggle', (event) => {
-      trigger.setAttribute('aria-expanded', String((event as ToggleEvent).newState === 'open'));
+      const open = (event as ToggleEvent).newState === 'open';
+      trigger.setAttribute('aria-expanded', String(open));
+      if (!open) delete popup.dataset.pickerSide;
     });
 
     popup.addEventListener('toggle', (event) => {

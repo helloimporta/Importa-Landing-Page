@@ -1,6 +1,6 @@
 ---
 import { getRelativeLocaleUrl } from 'astro:i18n';
-import { landingCopy, type Locale } from '../content/landing';
+import { contactEmail, landingCopy, type Locale } from '../content/landing';
 import Layout from '../layouts/Layout.astro';
 import ApproachSection from './ApproachSection.astro';
 import ContactIntro from './ContactIntro.astro';
@@ -74,7 +74,7 @@ const copy = landingCopy[locale];
                 <feFuncG type="linear" slope="0.48" />
                 <feFuncA type="linear" slope="0" intercept="1" />
               </feComponentTransfer>
-              <feDisplacementMap in="SourceGraphic" in2="downward-ripple" scale="27" xChannelSelector="R" yChannelSelector="G" />
+              <feDisplacementMap in="SourceGraphic" in2="downward-ripple" scale="18" xChannelSelector="R" yChannelSelector="G" />
             </filter>
           </svg>
         </section>
@@ -84,7 +84,7 @@ const copy = landingCopy[locale];
     <ContactIntro title={copy.contactIntro} />
     <ProjectEnquiry {locale} />
     <ProjectFaq {locale} />
-    <ContactSection {...copy.contact} />
+    <ContactSection {...copy.contact} email={contactEmail[locale]} />
   </main>
   <SiteFooter {locale} />
 </Layout>

@@ -30,6 +30,17 @@ const site = Astro.site;
 			}
 		</style>
 		<script is:inline>
+			document.addEventListener('click', (event) => {
+				const link = event.target instanceof Element && event.target.closest('a[href]');
+				if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || link.hasAttribute('download') || (link.target && link.target !== '_self')) return;
+				const url = new URL(link.href, location.href);
+				if (url.origin !== location.origin || url.pathname !== location.pathname || url.search !== location.search || !url.hash) return;
+				let target;
+				try { target = document.getElementById(decodeURIComponent(url.hash.slice(1))); } catch { return; }
+				document.documentElement.toggleAttribute('data-smooth-scroll', !!target?.hasAttribute('data-smooth-scroll-target'));
+				requestAnimationFrame(() => document.documentElement.removeAttribute('data-smooth-scroll'));
+			}, true);
+
 			if (CSS.supports('scrollbar-width', 'none')) {
 				const root = document.documentElement;
 				root.setAttribute('data-overlay-scrollbar', 'pending');
