@@ -6,13 +6,14 @@ interface Props {
   label: string;
   placeholder: string;
   options: Record<string, string>;
+  requiredMessage?: string;
 }
 
-const { name, label, placeholder, options } = Astro.props;
+const { name, label, placeholder, options, requiredMessage } = Astro.props;
 const choices = [['', placeholder], ...Object.entries(options)];
 ---
 
-<EnquiryPicker {name} {label} {placeholder} kind="select">
+<EnquiryPicker {name} {label} {placeholder} {requiredMessage} kind="select">
   {choices.map(([value, text], index) => (
     <div id={`enquiry-${name}-option-${index}`} class="picker-option" role="option" aria-selected={index === 0 ? 'true' : 'false'} data-value={value}>
       <span>{text}</span>
@@ -54,70 +55,101 @@ const choices = [['', placeholder], ...Object.entries(options)];
 </style>
 
 <script>
-  document.querySelectorAll<HTMLElement>('[data-enquiry-picker="select"]').forEach((picker) => {
-    const trigger = picker.querySelector<HTMLButtonElement>('[role="combobox"]')!;
-    const list = picker.querySelector<HTMLElement>('[role="listbox"]')!;
-    const display = trigger.querySelector<HTMLElement>('[data-picker-value]')!;
-    const input = picker.querySelector<HTMLInputElement>('input[type="hidden"]')!;
-    const choices = Array.from(list.querySelectorAll<HTMLElement>('[role="option"]'));
-    let selected = 0;
-    let active = 0;
+  class EnquirySelect extends HTMLElement {
+    static formAssociated = true;
 
-    const setActive = (index: number) => {
-      choices[active].removeAttribute('data-active');
-      active = Math.max(0, Math.min(index, choices.length - 1));
-      const option = choices[active];
-      option.setAttribute('data-active', '');
-      trigger.setAttribute('aria-activedescendant', option.id);
-      if (list.matches(':popover-open')) {
-        const item = option.getBoundingClientRect();
-        const viewport = list.getBoundingClientRect();
-        list.scrollTop += Math.min(0, item.top - viewport.top) + Math.max(0, item.bottom - viewport.bottom);
-      }
-    };
+    #internals = this.attachInternals();
+    #setSelection?: (index: number) => void;
 
-    const choose = (index: number) => {
-      choices[selected].setAttribute('aria-selected', 'false');
-      selected = index;
-      const option = choices[selected];
-      option.setAttribute('aria-selected', 'true');
-      input.value = option.dataset.value!;
-      display.textContent = option.querySelector('span')!.textContent;
-      list.hidePopover();
-      trigger.focus({ preventScroll: true });
-    };
+    connectedCallback() {
+      if (this.#setSelection) return;
 
-    list.addEventListener('toggle', (event) => {
-      if ((event as ToggleEvent).newState === 'open') {
-        setActive(selected);
-      } else {
-        trigger.removeAttribute('aria-activedescendant');
-      }
-    });
+      const trigger = this.querySelector<HTMLButtonElement>('[role="combobox"]')!;
+      const list = this.querySelector<HTMLElement>('[role="listbox"]')!;
+      const display = trigger.querySelector<HTMLElement>('[data-picker-value]')!;
+      const choices = Array.from(list.querySelectorAll<HTMLElement>('[role="option"]'));
+      const { requiredMessage } = this.dataset;
+      let selected = 0;
+      let active = 0;
 
-    trigger.addEventListener('keydown', (event) => {
-      const open = list.matches(':popover-open');
-      if (!open && (event.key === 'ArrowDown' || event.key === 'ArrowUp')) {
-        event.preventDefault();
-        trigger.click();
-      } else if (open) {
-        switch (event.key) {
-          case 'ArrowDown': setActive(active + 1); break;
-          case 'ArrowUp': setActive(active - 1); break;
-          case 'Home': setActive(0); break;
-          case 'End': setActive(choices.length - 1); break;
-          case 'Enter': case ' ': choose(active); break;
-          default: return;
+      const setActive = (index: number) => {
+        choices[active].removeAttribute('data-active');
+        active = Math.max(0, Math.min(index, choices.length - 1));
+        const option = choices[active];
+        option.setAttribute('data-active', '');
+        trigger.setAttribute('aria-activedescendant', option.id);
+        if (list.matches(':popover-open')) {
+          const item = option.getBoundingClientRect();
+          const viewport = list.getBoundingClientRect();
+          list.scrollTop += Math.min(0, item.top - viewport.top) + Math.max(0, item.bottom - viewport.bottom);
         }
-        event.preventDefault();
-      }
-    });
+      };
 
-    choices.forEach((option, index) => {
-      option.addEventListener('pointermove', () => setActive(index));
-      // Keep the trigger focused so the popup stays open until the option is clicked.
-      option.addEventListener('mousedown', (event) => event.preventDefault());
-      option.addEventListener('click', () => choose(index));
-    });
-  });
+      const setSelection = (index: number) => {
+        choices[selected].setAttribute('aria-selected', 'false');
+        selected = index;
+        const option = choices[selected];
+        option.setAttribute('aria-selected', 'true');
+        display.textContent = option.querySelector('span')!.textContent;
+
+        const value = option.dataset.value!;
+        this.#internals.setFormValue(value);
+        if (!value && requiredMessage) {
+          this.#internals.setValidity({ valueMissing: true }, requiredMessage, trigger);
+        } else {
+          this.#internals.setValidity({});
+        }
+      };
+
+      const choose = (index: number) => {
+        const changed = index !== selected;
+        setSelection(index);
+        list.hidePopover();
+        trigger.focus({ preventScroll: true });
+        if (changed) this.dispatchEvent(new Event('change', { bubbles: true }));
+      };
+
+      this.#setSelection = setSelection;
+      setSelection(0);
+
+      list.addEventListener('toggle', (event) => {
+        if ((event as ToggleEvent).newState === 'open') {
+          setActive(selected);
+        } else {
+          trigger.removeAttribute('aria-activedescendant');
+        }
+      });
+
+      trigger.addEventListener('keydown', (event) => {
+        const open = list.matches(':popover-open');
+        if (!open && (event.key === 'ArrowDown' || event.key === 'ArrowUp')) {
+          event.preventDefault();
+          trigger.click();
+        } else if (open) {
+          switch (event.key) {
+            case 'ArrowDown': setActive(active + 1); break;
+            case 'ArrowUp': setActive(active - 1); break;
+            case 'Home': setActive(0); break;
+            case 'End': setActive(choices.length - 1); break;
+            case 'Enter': case ' ': choose(active); break;
+            default: return;
+          }
+          event.preventDefault();
+        }
+      });
+
+      choices.forEach((option, index) => {
+        option.addEventListener('pointermove', () => setActive(index));
+        // Keep the trigger focused so the popup stays open until the option is clicked.
+        option.addEventListener('mousedown', (event) => event.preventDefault());
+        option.addEventListener('click', () => choose(index));
+      });
+    }
+
+    formResetCallback() {
+      this.#setSelection?.(0);
+    }
+  }
+
+  customElements.define('enquiry-select', EnquirySelect);
 </script>

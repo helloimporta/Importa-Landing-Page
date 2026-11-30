@@ -1,7 +1,7 @@
 ---
 import { getRelativeLocaleUrl } from 'astro:i18n';
 import { projectEnquiryCopy } from '../content/contact';
-import type { Locale } from '../content/landing';
+import { contactEmail, type Locale } from '../content/landing';
 import { legalCopy } from '../content/legal';
 import EnquiryDate from './EnquiryDate.astro';
 import EnquirySelect from './EnquirySelect.astro';
@@ -12,6 +12,7 @@ interface Props {
 
 const { locale } = Astro.props;
 const copy = projectEnquiryCopy[locale];
+const email = contactEmail[locale];
 const privacy = legalCopy[locale].documents.privacy;
 ---
 
@@ -19,10 +20,12 @@ const privacy = legalCopy[locale].documents.privacy;
   <div class="enquiry-intro">
     <h3 id="enquiry-title" class="font-hero font-medium">{copy.title}</h3>
     <p>{copy.description}</p>
-    <p class="required-note">{copy.required}</p>
+    <p>{copy.emailIntro}{' '}<a href={`mailto:${email}`}>{email}</a>.{' '}{copy.responseTime}</p>
+    <p>{copy.whatsappIntro}{' '}<a href="#">WhatsApp</a>.</p>
+    <p class="enquiry-timezone">{copy.timezone}</p>
   </div>
 
-  <form class="enquiry-form" method="post" aria-labelledby="enquiry-title" aria-describedby="enquiry-status">
+  <form class="enquiry-form" method="post" aria-labelledby="enquiry-title" aria-describedby="enquiry-privacy">
     <fieldset>
       <legend>
         <span class="group-title"><span class="group-number" aria-hidden="true">1</span>{copy.aboutYou}</span>
@@ -39,7 +42,7 @@ const privacy = legalCopy[locale].documents.privacy;
       </div>
     </fieldset>
 
-    <fieldset>
+    <fieldset id="enquiry-company-step" disabled>
       <legend>
         <span class="group-title"><span class="group-number" aria-hidden="true">2</span>{copy.company}</span>
       </legend>
@@ -55,7 +58,7 @@ const privacy = legalCopy[locale].documents.privacy;
       </div>
     </fieldset>
 
-    <fieldset>
+    <fieldset id="enquiry-project-step" disabled>
       <legend>
         <span class="group-title"><span class="group-number" aria-hidden="true">3</span>{copy.project}</span>
       </legend>
@@ -72,21 +75,20 @@ const privacy = legalCopy[locale].documents.privacy;
       </div>
     </fieldset>
 
-    <fieldset>
+    <fieldset id="enquiry-details-step" disabled>
       <legend>
         <span class="group-title"><span class="group-number" aria-hidden="true">4</span>{copy.more}</span>
       </legend>
       <div class="field">
         <label for="enquiry-details">{copy.details}<span aria-hidden="true"> *</span></label>
-        <textarea id="enquiry-details" name="details" rows="4" placeholder={copy.detailsPlaceholder} required></textarea>
+        <textarea id="enquiry-details" name="details" rows="4" required>{copy.detailsDefault}</textarea>
       </div>
     </fieldset>
 
     <div class="form-footer">
-      <div>
-        <p id="enquiry-status">{copy.status}</p>
-        <a href={getRelativeLocaleUrl(locale, privacy.slug)}>{privacy.title}</a>
-      </div>
+      <p id="enquiry-privacy">
+        {copy.privacyNotice}{' '}<a href={getRelativeLocaleUrl(locale, privacy.slug)}>{copy.privacyLink}</a>.
+      </p>
       <button class="send-button font-mono" type="submit" disabled>{copy.send}</button>
     </div>
   </form>
@@ -113,13 +115,16 @@ const privacy = legalCopy[locale].documents.privacy;
 
   .enquiry-intro p {
     max-inline-size: 31ch;
-    margin-block-start: 1.5rem;
+    margin-block-start: 0.875rem;
     color: #555;
     line-height: 1.45;
   }
 
-  .enquiry-intro .required-note {
-    margin-block-start: 0.875rem;
+  .enquiry-intro h3 + p {
+    margin-block-start: 1.5rem;
+  }
+
+  .enquiry-timezone {
     font-size: 0.8125rem;
   }
 
@@ -134,6 +139,11 @@ const privacy = legalCopy[locale].documents.privacy;
 
   fieldset {
     min-inline-size: 0;
+  }
+
+  fieldset:disabled {
+    opacity: 0.32;
+    pointer-events: none;
   }
 
   legend {
@@ -208,10 +218,6 @@ const privacy = legalCopy[locale].documents.privacy;
     resize: vertical;
   }
 
-  textarea::placeholder {
-    color: #626262;
-  }
-
   .form-footer {
     display: flex;
     flex-wrap: wrap;
@@ -222,7 +228,7 @@ const privacy = legalCopy[locale].documents.privacy;
     font-size: 0.8125rem;
   }
 
-  .form-footer a {
+  :is(.enquiry-intro, .form-footer) a {
     text-decoration: underline;
     text-underline-offset: 0.2em;
   }
@@ -256,3 +262,39 @@ const privacy = legalCopy[locale].documents.privacy;
     }
   }
 </style>
+
+<script>
+  document.querySelectorAll<HTMLFormElement>('.enquiry-form').forEach((form) => {
+    const name = form.querySelector<HTMLInputElement>('#enquiry-name')!;
+    const email = form.querySelector<HTMLInputElement>('#enquiry-email')!;
+    const company = form.querySelector<HTMLInputElement>('#enquiry-company')!;
+    const website = form.querySelector<HTMLInputElement>('#enquiry-website')!;
+    const companyStep = form.querySelector<HTMLFieldSetElement>('#enquiry-company-step')!;
+    const projectStep = form.querySelector<HTMLFieldSetElement>('#enquiry-project-step')!;
+    const detailsStep = form.querySelector<HTMLFieldSetElement>('#enquiry-details-step')!;
+    let companyDetailsEntered = false;
+
+    const updateSteps = () => {
+      companyStep.disabled = !name.value.trim() || !email.validity.valid;
+      companyDetailsEntered ||= !companyStep.disabled && Boolean(company.value || website.value);
+      projectStep.disabled = companyStep.disabled || !companyDetailsEntered;
+      detailsStep.disabled = projectStep.disabled || !new FormData(form).get('budget');
+
+      if (projectStep.disabled) {
+        projectStep.querySelector<HTMLElement>(':popover-open')?.hidePopover();
+      }
+    };
+
+    form.addEventListener('input', updateSteps);
+    form.addEventListener('change', updateSteps);
+    form.addEventListener('reset', (event) => {
+      requestAnimationFrame(() => {
+        if (event.defaultPrevented) return;
+        companyDetailsEntered = false;
+        updateSteps();
+      });
+    });
+    window.addEventListener('pageshow', updateSteps);
+    updateSteps();
+  });
+</script>

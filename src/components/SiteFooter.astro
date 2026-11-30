@@ -154,13 +154,7 @@ const socialLinks = [
     outline-offset: -2px;
   }
 
-  @media (max-width: 36rem) {
-    .site-footer {
-      grid-template-columns: minmax(0, 1fr) auto auto;
-    }
-  }
-
-  @media (max-width: 23rem) {
+  @media (max-width: 40rem) {
     .site-footer {
       grid-template-columns: minmax(0, 1fr) auto;
       row-gap: 0;
@@ -168,6 +162,15 @@ const socialLinks = [
 
     .site-footer nav {
       grid-column: 1 / -1;
+    }
+
+    .legal-links {
+      flex-wrap: nowrap;
+      justify-content: space-between;
+    }
+
+    .legal-links li:last-child {
+      text-align: end;
     }
 
     .email-link {
