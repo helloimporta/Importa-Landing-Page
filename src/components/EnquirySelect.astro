@@ -1,0 +1,123 @@
+---
+import EnquiryPicker from './EnquiryPicker.astro';
+
+interface Props {
+  name: string;
+  label: string;
+  placeholder: string;
+  options: Record<string, string>;
+}
+
+const { name, label, placeholder, options } = Astro.props;
+const choices = [['', placeholder], ...Object.entries(options)];
+---
+
+<EnquiryPicker {name} {label} {placeholder} kind="select">
+  {choices.map(([value, text], index) => (
+    <div id={`enquiry-${name}-option-${index}`} class="picker-option" role="option" aria-selected={index === 0 ? 'true' : 'false'} data-value={value}>
+      <span>{text}</span>
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="m5 12 4 4L19 6" />
+      </svg>
+    </div>
+  ))}
+</EnquiryPicker>
+
+<style>
+  .picker-option {
+    display: flex;
+    min-block-size: 2.5rem;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.375rem 0.625rem;
+    border-radius: 0.375rem;
+    cursor: pointer;
+    font-size: 0.875rem;
+    line-height: 1.25;
+  }
+
+  .picker-option[data-active] {
+    background: #eeeeee;
+    outline: 1px solid transparent;
+    outline-offset: -1px;
+  }
+
+  .picker-option svg {
+    flex: none;
+    visibility: hidden;
+  }
+
+  .picker-option[aria-selected='true'] svg {
+    visibility: visible;
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-enquiry-picker="select"]').forEach((picker) => {
+    const trigger = picker.querySelector<HTMLButtonElement>('[role="combobox"]')!;
+    const list = picker.querySelector<HTMLElement>('[role="listbox"]')!;
+    const display = trigger.querySelector<HTMLElement>('[data-picker-value]')!;
+    const input = picker.querySelector<HTMLInputElement>('input[type="hidden"]')!;
+    const choices = Array.from(list.querySelectorAll<HTMLElement>('[role="option"]'));
+    let selected = 0;
+    let active = 0;
+
+    const setActive = (index: number) => {
+      choices[active].removeAttribute('data-active');
+      active = Math.max(0, Math.min(index, choices.length - 1));
+      const option = choices[active];
+      option.setAttribute('data-active', '');
+      trigger.setAttribute('aria-activedescendant', option.id);
+      if (list.matches(':popover-open')) {
+        const item = option.getBoundingClientRect();
+        const viewport = list.getBoundingClientRect();
+        list.scrollTop += Math.min(0, item.top - viewport.top) + Math.max(0, item.bottom - viewport.bottom);
+      }
+    };
+
+    const choose = (index: number) => {
+      choices[selected].setAttribute('aria-selected', 'false');
+      selected = index;
+      const option = choices[selected];
+      option.setAttribute('aria-selected', 'true');
+      input.value = option.dataset.value!;
+      display.textContent = option.querySelector('span')!.textContent;
+      list.hidePopover();
+      trigger.focus({ preventScroll: true });
+    };
+
+    list.addEventListener('toggle', (event) => {
+      if ((event as ToggleEvent).newState === 'open') {
+        setActive(selected);
+      } else {
+        trigger.removeAttribute('aria-activedescendant');
+      }
+    });
+
+    trigger.addEventListener('keydown', (event) => {
+      const open = list.matches(':popover-open');
+      if (!open && (event.key === 'ArrowDown' || event.key === 'ArrowUp')) {
+        event.preventDefault();
+        trigger.click();
+      } else if (open) {
+        switch (event.key) {
+          case 'ArrowDown': setActive(active + 1); break;
+          case 'ArrowUp': setActive(active - 1); break;
+          case 'Home': setActive(0); break;
+          case 'End': setActive(choices.length - 1); break;
+          case 'Enter': case ' ': choose(active); break;
+          default: return;
+        }
+        event.preventDefault();
+      }
+    });
+
+    choices.forEach((option, index) => {
+      option.addEventListener('pointermove', () => setActive(index));
+      // Keep the trigger focused so the popup stays open until the option is clicked.
+      option.addEventListener('mousedown', (event) => event.preventDefault());
+      option.addEventListener('click', () => choose(index));
+    });
+  });
+</script>

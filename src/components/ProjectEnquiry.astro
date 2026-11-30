@@ -1,0 +1,258 @@
+---
+import { getRelativeLocaleUrl } from 'astro:i18n';
+import { projectEnquiryCopy } from '../content/contact';
+import type { Locale } from '../content/landing';
+import { legalCopy } from '../content/legal';
+import EnquiryDate from './EnquiryDate.astro';
+import EnquirySelect from './EnquirySelect.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const copy = projectEnquiryCopy[locale];
+const privacy = legalCopy[locale].documents.privacy;
+---
+
+<section id="contact-form" class="enquiry" aria-labelledby="enquiry-title">
+  <div class="enquiry-intro">
+    <h3 id="enquiry-title" class="font-hero font-medium">{copy.title}</h3>
+    <p>{copy.description}</p>
+    <p class="required-note">{copy.required}</p>
+  </div>
+
+  <form class="enquiry-form" method="post" aria-labelledby="enquiry-title" aria-describedby="enquiry-status">
+    <fieldset>
+      <legend>
+        <span class="group-title"><span class="group-number" aria-hidden="true">1</span>{copy.aboutYou}</span>
+      </legend>
+      <div class="fields fields-pair">
+        <div class="field">
+          <label for="enquiry-name">{copy.name}<span aria-hidden="true"> *</span></label>
+          <input id="enquiry-name" name="name" type="text" autocomplete="name" required />
+        </div>
+        <div class="field">
+          <label for="enquiry-email">{copy.email}<span aria-hidden="true"> *</span></label>
+          <input id="enquiry-email" name="email" type="email" autocomplete="email" required />
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>
+        <span class="group-title"><span class="group-number" aria-hidden="true">2</span>{copy.company}</span>
+      </legend>
+      <div class="fields fields-pair">
+        <div class="field">
+          <label for="enquiry-company">{copy.companyName}</label>
+          <input id="enquiry-company" name="company" type="text" autocomplete="organization" />
+        </div>
+        <div class="field">
+          <label for="enquiry-website">{copy.website}</label>
+          <input id="enquiry-website" name="website" type="url" autocomplete="url" />
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>
+        <span class="group-title"><span class="group-number" aria-hidden="true">3</span>{copy.project}</span>
+      </legend>
+      <div class="fields fields-timeline">
+        <EnquirySelect
+          name="budget"
+          label={copy.budget}
+          placeholder={copy.budgetPlaceholder}
+          options={copy.budgetOptions}
+          requiredMessage={copy.budgetRequired}
+        />
+        <EnquiryDate name="start" label={copy.start} {locale} />
+        <EnquiryDate name="launch" label={copy.launch} {locale} />
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>
+        <span class="group-title"><span class="group-number" aria-hidden="true">4</span>{copy.more}</span>
+      </legend>
+      <div class="field">
+        <label for="enquiry-details">{copy.details}<span aria-hidden="true"> *</span></label>
+        <textarea id="enquiry-details" name="details" rows="4" placeholder={copy.detailsPlaceholder} required></textarea>
+      </div>
+    </fieldset>
+
+    <div class="form-footer">
+      <div>
+        <p id="enquiry-status">{copy.status}</p>
+        <a href={getRelativeLocaleUrl(locale, privacy.slug)}>{privacy.title}</a>
+      </div>
+      <button class="send-button font-mono" type="submit" disabled>{copy.send}</button>
+    </div>
+  </form>
+</section>
+
+<style>
+  .enquiry {
+    display: grid;
+    align-items: start;
+    gap: clamp(2rem, 5vw, 5.5rem);
+    max-inline-size: 96rem;
+    margin-inline: auto;
+    padding: clamp(2rem, 5vw, 5rem) clamp(1rem, 4vw, 4rem) clamp(4rem, 8vw, 8rem);
+    color: #292929;
+    scroll-margin-block-start: 4.5rem;
+  }
+
+  .enquiry-intro h3 {
+    max-inline-size: 9ch;
+    font-size: clamp(3rem, 6vw, 6rem);
+    line-height: 0.86;
+    letter-spacing: -0.064em;
+  }
+
+  .enquiry-intro p {
+    max-inline-size: 31ch;
+    margin-block-start: 1.5rem;
+    color: #555;
+    line-height: 1.45;
+  }
+
+  .enquiry-intro .required-note {
+    margin-block-start: 0.875rem;
+    font-size: 0.8125rem;
+  }
+
+  .enquiry-form {
+    display: grid;
+    min-inline-size: 0;
+    gap: clamp(1.25rem, 2.25vw, 1.75rem);
+    padding: clamp(1rem, 3.5vw, 3rem);
+    border-radius: clamp(1rem, 2vw, 1.5rem);
+    background: #fcfcfc;
+  }
+
+  fieldset {
+    min-inline-size: 0;
+  }
+
+  legend {
+    inline-size: 100%;
+    margin-block-end: 0.75rem;
+  }
+
+  .group-title {
+    display: grid;
+    grid-template-columns: auto minmax(0.75rem, 1fr) auto;
+    align-items: center;
+    gap: 0.625rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+
+  .group-title::before {
+    grid-area: 1 / 2;
+    border-block-start: 1px solid #d8d8d8;
+    content: '';
+  }
+
+  .group-number {
+    grid-area: 1 / 1;
+    min-inline-size: 1.5rem;
+    padding: 0.1875rem 0.375rem;
+    border-radius: 0.375rem;
+    background: #efefef;
+    text-align: center;
+  }
+
+  .fields {
+    display: grid;
+    gap: clamp(0.75rem, 1.25vw, 1rem);
+  }
+
+  .field {
+    display: flex;
+    min-inline-size: 0;
+    flex-direction: column;
+    gap: 0.375rem;
+  }
+
+  label {
+    margin-block-start: auto;
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.25;
+  }
+
+  input,
+  textarea {
+    inline-size: 100%;
+    min-inline-size: 0;
+    min-block-size: 3rem;
+    padding: 0.625rem 0.75rem;
+    border: 1px solid #dedede;
+    border-radius: 0.5rem;
+    background: #efefef;
+    color: #292929;
+    font-size: 1rem;
+  }
+
+  :is(input, textarea):focus {
+    border-color: #7d7d7d;
+    outline: 1px solid transparent;
+    outline-offset: -1px;
+  }
+
+  textarea {
+    min-block-size: 8.5rem;
+    resize: vertical;
+  }
+
+  textarea::placeholder {
+    color: #626262;
+  }
+
+  .form-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    color: #555;
+    font-size: 0.8125rem;
+  }
+
+  .form-footer a {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .send-button {
+    min-block-size: 3rem;
+    padding-inline: 1.5rem;
+    border-radius: 999px;
+    background: #dedede;
+    color: #575757;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+  }
+
+  @media (min-width: 36rem) {
+    .fields-pair {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 45rem) {
+    .fields-timeline {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 62rem) {
+    .enquiry {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2.45fr);
+    }
+  }
+</style>

@@ -1,0 +1,176 @@
+---
+interface Props {
+  name: string;
+  label: string;
+  placeholder: string;
+  kind: 'select' | 'date';
+  requiredMessage?: string;
+}
+
+const { name, label, placeholder, kind, requiredMessage } = Astro.props;
+const id = `enquiry-${name}`;
+const popupRole = kind === 'select' ? 'listbox' : 'dialog';
+const Picker = kind === 'select' ? 'enquiry-select' : 'div';
+---
+
+<Picker class="picker" data-enquiry-picker={kind} name={kind === 'select' ? name : undefined} data-required-message={requiredMessage}>
+  <label id={`${id}-label`} for={id}>{label}{requiredMessage && <span aria-hidden="true"> *</span>}</label>
+  {kind === 'date' && <input type="hidden" {name} />}
+  <button
+    id={id}
+    class="picker-trigger"
+    type="button"
+    popovertarget={`${id}-popup`}
+    role={kind === 'select' ? 'combobox' : undefined}
+    aria-required={requiredMessage ? 'true' : undefined}
+    aria-haspopup={popupRole}
+    aria-expanded="false"
+    aria-controls={`${id}-popup`}
+    aria-labelledby={`${id}-label ${id}-value`}
+  >
+    <span id={`${id}-value`} data-picker-value>{placeholder}</span>
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      {kind === 'select' ? (
+        <path d="m6 9 6 6 6-6" />
+      ) : (
+        <>
+          <rect x="3" y="5" width="18" height="16" rx="2" />
+          <path d="M16 3v4M8 3v4M3 10h18" />
+        </>
+      )}
+    </svg>
+  </button>
+  <div id={`${id}-popup`} class="picker-panel" popover="auto" role={popupRole} aria-labelledby={`${id}-label`}>
+    <slot />
+  </div>
+</Picker>
+
+<style>
+  .picker {
+    display: flex;
+    min-inline-size: 0;
+    flex-direction: column;
+    gap: 0.375rem;
+  }
+
+  label {
+    margin-block-start: auto;
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.25;
+  }
+
+  .picker-trigger {
+    display: flex;
+    inline-size: 100%;
+    min-block-size: 3rem;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.625rem 0.75rem;
+    border: 1px solid #dedede;
+    border-radius: 0.5rem;
+    background: #efefef;
+    color: #292929;
+    cursor: pointer;
+    text-align: start;
+  }
+
+  .picker-trigger:focus,
+  .picker-trigger[aria-expanded='true'] {
+    border-color: #7d7d7d;
+    outline: 1px solid transparent;
+    outline-offset: -1px;
+  }
+
+  .picker-trigger svg {
+    flex: none;
+    color: #626262;
+  }
+
+  .picker-panel {
+    display: none;
+    position: fixed;
+    inset: var(--picker-top, -100vh) auto auto var(--picker-left, 0px);
+    inline-size: max(12rem, var(--picker-trigger-width, 0px));
+    max-inline-size: calc(100% - 1.5rem);
+    max-block-size: var(--picker-room, calc(100dvh - 1.5rem));
+    margin: 0;
+    padding: 0.25rem;
+    overflow: auto;
+    overscroll-behavior: contain;
+    border: 1px solid #dedede;
+    border-radius: 0.75rem;
+    background: #fcfcfc;
+    color: #292929;
+    box-shadow: 0 0.25rem 0.9rem #29292917;
+  }
+
+  .picker-panel:popover-open {
+    display: block;
+  }
+
+  [data-enquiry-picker='date'] .picker-panel {
+    inline-size: 18rem;
+    padding: 0.625rem;
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-enquiry-picker]').forEach((picker) => {
+    const trigger = picker.querySelector<HTMLButtonElement>('.picker-trigger')!;
+    const popup = picker.querySelector<HTMLElement>('.picker-panel')!;
+    let frame = 0;
+
+    const placePopup = () => {
+      const gutter = 12;
+      const gap = 6;
+      const anchor = trigger.getBoundingClientRect();
+      const below = window.innerHeight - anchor.bottom - gap - gutter;
+      const above = anchor.top - gap - gutter;
+
+      popup.style.setProperty('--picker-trigger-width', `${anchor.width}px`);
+      const openBelow = popup.scrollHeight <= below || below >= above;
+      const room = Math.max(0, openBelow ? below : above);
+      popup.style.setProperty('--picker-room', `${room}px`);
+
+      const left = Math.min(anchor.left, document.documentElement.clientWidth - popup.offsetWidth - gutter);
+      const top = openBelow ? anchor.bottom + gap : anchor.top - gap - popup.offsetHeight;
+      popup.style.setProperty('--picker-left', `${Math.max(gutter, left)}px`);
+      popup.style.setProperty('--picker-top', `${Math.max(gutter, top)}px`);
+    };
+
+    const trackPopup = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(placePopup);
+    };
+
+    popup.addEventListener('beforetoggle', (event) => {
+      trigger.setAttribute('aria-expanded', String((event as ToggleEvent).newState === 'open'));
+    });
+
+    popup.addEventListener('toggle', (event) => {
+      if ((event as ToggleEvent).newState === 'open') {
+        placePopup();
+        window.addEventListener('resize', trackPopup);
+        window.addEventListener('scroll', trackPopup, { passive: true });
+      } else {
+        cancelAnimationFrame(frame);
+        window.removeEventListener('resize', trackPopup);
+        window.removeEventListener('scroll', trackPopup);
+        popup.style.removeProperty('--picker-top');
+      }
+    });
+
+    picker.addEventListener('focusout', (event) => {
+      if (event.relatedTarget && !picker.contains(event.relatedTarget as Node)) popup.hidePopover();
+    });
+
+    picker.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape' || !popup.matches(':popover-open')) return;
+      event.preventDefault();
+      popup.hidePopover();
+      trigger.focus({ preventScroll: true });
+    });
+  });
+</script>

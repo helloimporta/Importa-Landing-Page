@@ -1,0 +1,276 @@
+---
+import type { Locale } from '../content/landing';
+import EnquiryPicker from './EnquiryPicker.astro';
+
+interface Props {
+  name: string;
+  label: string;
+  locale: Locale;
+}
+
+const { name, label, locale } = Astro.props;
+const weekStart = locale === 'es' ? 1 : 0;
+const copy = locale === 'es'
+  ? { placeholder: 'Selecciona una fecha', previous: 'Mes anterior', next: 'Mes siguiente', clear: 'Borrar fecha' }
+  : { placeholder: 'Pick a date', previous: 'Previous month', next: 'Next month', clear: 'Clear date' };
+const weekday = new Intl.DateTimeFormat(locale, { weekday: 'long', timeZone: 'UTC' });
+const shortWeekday = new Intl.DateTimeFormat(locale, { weekday: 'short', timeZone: 'UTC' });
+const weekdays = Array.from({ length: 7 }, (_, index) => new Date(Date.UTC(2023, 0, 1 + weekStart + index)));
+const monthId = `enquiry-${name}-month`;
+---
+
+<EnquiryPicker {name} {label} placeholder={copy.placeholder} kind="date">
+  <div class="calendar" data-calendar data-week-start={weekStart}>
+    <div class="calendar-header">
+      <button type="button" data-month-step="-1" aria-label={copy.previous}>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
+      </button>
+      <p id={monthId} data-calendar-month aria-live="polite"></p>
+      <button type="button" data-month-step="1" aria-label={copy.next}>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
+      </button>
+    </div>
+    <table role="grid" aria-labelledby={monthId}>
+      <thead>
+        <tr>
+          {weekdays.map((day) => <th scope="col" abbr={weekday.format(day)}>{shortWeekday.format(day)}</th>)}
+        </tr>
+      </thead>
+      <tbody data-calendar-days></tbody>
+    </table>
+    <button class="calendar-clear" type="button" data-clear-date disabled>{copy.clear}</button>
+  </div>
+</EnquiryPicker>
+
+<style>
+  .calendar-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.375rem;
+    margin-block-end: 0.375rem;
+  }
+
+  .calendar-header p {
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-align: center;
+  }
+
+  .calendar-header button {
+    display: grid;
+    flex: none;
+    inline-size: 2rem;
+    block-size: 2rem;
+    place-items: center;
+    border: 1px solid #dedede;
+    border-radius: 0.375rem;
+  }
+
+  .calendar-header button:disabled,
+  tbody :global(button:disabled) {
+    color: #8d8d8d;
+  }
+
+  .calendar :global(button:enabled) {
+    cursor: pointer;
+  }
+
+  .calendar :global(button:where(:enabled:hover)) {
+    background: #eee;
+  }
+
+  .calendar :global(button:focus-visible) {
+    outline: 1px solid #7d7d7d;
+    outline-offset: -1px;
+  }
+
+  table {
+    inline-size: 100%;
+    table-layout: fixed;
+    border-collapse: separate;
+    border-spacing: 0.125rem;
+    text-align: center;
+  }
+
+  th {
+    padding-block: 0.375rem;
+    color: #626262;
+    font-size: 0.6875rem;
+    font-weight: 500;
+  }
+
+  tbody :global(button) {
+    display: block;
+    inline-size: 100%;
+    block-size: 2.125rem;
+    border: 1px solid transparent;
+    border-radius: 0.375rem;
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  tbody :global(button[aria-current='date']) {
+    border-color: #aaa;
+  }
+
+  tbody :global(td[aria-selected='true'] button:enabled) {
+    border-color: #292929;
+    background: #292929;
+    color: #fff;
+  }
+
+  .calendar-clear {
+    display: block;
+    min-block-size: 2rem;
+    margin: 0.375rem 0 0 auto;
+    padding-inline: 0.5rem;
+    border-radius: 0.375rem;
+    font-size: 0.75rem;
+  }
+
+  .calendar-clear:disabled {
+    color: #626262;
+    opacity: 0.55;
+  }
+</style>
+
+<script>
+  const makeDate = (year: number, month: number, day: number) => {
+    const date = new Date(0);
+    date.setUTCFullYear(year, month, day);
+    return date;
+  };
+
+  const getToday = () => {
+    const now = new Date();
+    return makeDate(now.getFullYear(), now.getMonth(), now.getDate());
+  };
+
+  const moveDays = (date: Date, days: number) => makeDate(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate() + days);
+  const moveMonths = (date: Date, months: number) => {
+    const year = date.getUTCFullYear();
+    const month = date.getUTCMonth() + months;
+    const lastDay = makeDate(year, month + 1, 0).getUTCDate();
+    return makeDate(year, month, Math.min(date.getUTCDate(), lastDay));
+  };
+
+  const locale = document.documentElement.lang;
+  const monthFormat = new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric', timeZone: 'UTC' });
+  const shortDate = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeZone: 'UTC' });
+  const fullDate = new Intl.DateTimeFormat(locale, { dateStyle: 'full', timeZone: 'UTC' });
+
+  document.querySelectorAll<HTMLElement>('[data-enquiry-picker="date"]').forEach((picker) => {
+    const trigger = picker.querySelector<HTMLButtonElement>('.picker-trigger')!;
+    const popup = picker.querySelector<HTMLElement>('[role="dialog"]')!;
+    const display = trigger.querySelector<HTMLElement>('[data-picker-value]')!;
+    const input = picker.querySelector<HTMLInputElement>('input[type="hidden"]')!;
+    const calendar = popup.querySelector<HTMLElement>('[data-calendar]')!;
+    const previous = calendar.querySelector<HTMLButtonElement>('[data-month-step="-1"]')!;
+    const month = calendar.querySelector<HTMLElement>('[data-calendar-month]')!;
+    const grid = calendar.querySelector<HTMLTableSectionElement>('[data-calendar-days]')!;
+    const clear = calendar.querySelector<HTMLButtonElement>('[data-clear-date]')!;
+    const weekStart = Number(calendar.dataset.weekStart);
+    const placeholder = display.textContent;
+    let selected: Date | null = null;
+    let active = getToday();
+    let activeButton: HTMLButtonElement;
+
+    const setSelection = (date: Date | null) => {
+      selected = date;
+      input.value = date ? date.toISOString().slice(0, 10) : '';
+      display.textContent = date ? shortDate.format(date) : placeholder;
+    };
+
+    const render = () => {
+      const today = getToday();
+      if (selected && selected < today) setSelection(null);
+      if (active < today) active = today;
+      const year = active.getUTCFullYear();
+      const visibleMonth = active.getUTCMonth();
+      const first = makeDate(year, visibleMonth, 1);
+      const offset = (first.getUTCDay() - weekStart + 7) % 7;
+      const lastDay = makeDate(year, visibleMonth + 1, 0).getUTCDate();
+      const rows = document.createDocumentFragment();
+      const heading = monthFormat.format(first);
+      if (month.textContent !== heading) month.textContent = heading;
+      previous.disabled = first <= today;
+      clear.disabled = !selected;
+
+      for (let week = 0; week < 6; week++) {
+        const row = document.createElement('tr');
+        for (let weekday = 0; weekday < 7; weekday++) {
+          const cell = row.insertCell();
+          const day = week * 7 + weekday - offset + 1;
+          if (day < 1 || day > lastDay) continue;
+
+          const date = makeDate(year, visibleMonth, day);
+          const isActive = +date === +active;
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.disabled = date < today;
+          button.tabIndex = isActive ? 0 : -1;
+          button.textContent = String(day);
+          button.setAttribute('aria-label', fullDate.format(date));
+          if (+date === +today) button.setAttribute('aria-current', 'date');
+          cell.setAttribute('aria-selected', String(selected?.getTime() === +date));
+          button.addEventListener('click', () => choose(date));
+          cell.append(button);
+          if (isActive) activeButton = button;
+        }
+        rows.append(row);
+      }
+
+      grid.replaceChildren(rows);
+    };
+
+    const choose = (date: Date | null) => {
+      if (date && date < getToday()) {
+        render();
+        activeButton.focus();
+        return;
+      }
+      setSelection(date);
+      popup.hidePopover();
+      trigger.focus({ preventScroll: true });
+    };
+
+    popup.addEventListener('beforetoggle', (event) => {
+      if ((event as ToggleEvent).newState !== 'open') return;
+      active = selected ?? getToday();
+      render();
+    });
+
+    popup.addEventListener('toggle', (event) => {
+      if ((event as ToggleEvent).newState === 'open') activeButton.focus();
+    });
+
+    calendar.querySelectorAll<HTMLButtonElement>('[data-month-step]').forEach((button) => {
+      button.addEventListener('click', () => {
+        active = moveMonths(active, Number(button.dataset.monthStep));
+        render();
+        if (button.disabled) activeButton.focus();
+      });
+    });
+
+    grid.addEventListener('keydown', (event) => {
+      const weekday = (active.getUTCDay() - weekStart + 7) % 7;
+      switch (event.key) {
+        case 'ArrowLeft': active = moveDays(active, -1); break;
+        case 'ArrowRight': active = moveDays(active, 1); break;
+        case 'ArrowUp': active = moveDays(active, -7); break;
+        case 'ArrowDown': active = moveDays(active, 7); break;
+        case 'Home': active = moveDays(active, -weekday); break;
+        case 'End': active = moveDays(active, 6 - weekday); break;
+        case 'PageUp': active = moveMonths(active, event.shiftKey ? -12 : -1); break;
+        case 'PageDown': active = moveMonths(active, event.shiftKey ? 12 : 1); break;
+        default: return;
+      }
+      event.preventDefault();
+      render();
+      activeButton.focus();
+    });
+
+    clear.addEventListener('click', () => choose(null));
+  });
+</script>

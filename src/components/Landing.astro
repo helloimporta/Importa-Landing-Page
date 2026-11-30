@@ -7,6 +7,7 @@ import ContactIntro from './ContactIntro.astro';
 import ContactSection from './ContactSection.astro';
 import HeroPattern from './HeroPattern.astro';
 import LanguageSwitcher from './LanguageSwitcher.astro';
+import ProjectEnquiry from './ProjectEnquiry.astro';
 import SiteFooter from './SiteFooter.astro';
 
 interface Props {
@@ -78,6 +79,7 @@ const copy = landingCopy[locale];
       </div>
     </ApproachSection>
     <ContactIntro title={copy.contactIntro} />
+    <ProjectEnquiry {locale} />
     <ContactSection {...copy.contact} />
   </main>
   <SiteFooter {locale} />
