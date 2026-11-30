@@ -79,8 +79,8 @@ const copy = landingCopy[locale];
           </svg>
         </section>
       </div>
+      <StudioSection slot="next" {...copy.studio} />
     </ApproachSection>
-    <StudioSection {...copy.studio} />
     <ContactIntro title={copy.contactIntro} />
     <ProjectEnquiry {locale} />
     <ProjectFaq {locale} />

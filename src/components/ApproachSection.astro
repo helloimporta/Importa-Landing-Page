@@ -24,6 +24,9 @@ const { locale, title, description } = Astro.props;
     </div>
     <ApproachCards {locale} />
   </section>
+  <div class="approach-curtain" data-approach-curtain>
+    <slot name="next" />
+  </div>
 </div>
 
 <style>
@@ -51,10 +54,11 @@ const { locale, title, description } = Astro.props;
     min-block-size: 100dvh;
   }
 
-  .approach-sequence[data-animated]::after {
-    display: block;
-    block-size: calc((var(--card-count) * 0.55 + 0.30) * 100svh);
-    content: '';
+  .approach-sequence[data-animated] .approach-curtain {
+    position: relative;
+    z-index: 1;
+    margin-block-start: calc((var(--card-count) * 0.55 + 0.30) * 100svh);
+    background: var(--page-background);
   }
 
   .approach-title {
