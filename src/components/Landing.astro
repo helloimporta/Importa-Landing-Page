@@ -46,7 +46,7 @@ const copy = landingCopy[locale];
 
   <main id="main" class="flow-root" tabindex="-1">
     <ApproachSection locale={locale} {...copy.approach}>
-      <div class="hero-curtain" slot="hero">
+      <div class="hero-curtain" slot="hero" data-hero-curtain>
         <section class="hero relative isolate overflow-hidden px-4 pb-20 text-center sm:pb-24" aria-labelledby="hero-title">
           <HeroPattern />
           <div class="relative mx-auto">
@@ -112,6 +112,7 @@ const copy = landingCopy[locale];
     z-index: 1;
     padding-block-start: var(--hero-gutter);
     background: var(--page-background);
+    pointer-events: auto;
   }
 
   .hero {

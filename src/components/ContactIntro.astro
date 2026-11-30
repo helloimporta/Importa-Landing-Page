@@ -20,6 +20,7 @@ const { title } = Astro.props;
     background: var(--page-background);
     color: #292929;
     text-align: center;
+    pointer-events: auto;
   }
 
   .contact-intro[data-reveal] {
@@ -44,24 +45,32 @@ const { title } = Astro.props;
   const intro = document.querySelector<HTMLElement>('[data-contact-intro]');
   const title = intro?.querySelector<HTMLElement>('#contact-intro-title');
   const cover = intro?.parentElement?.querySelector<HTMLElement>('[data-contact-cover]');
+  const sheet = cover?.querySelector<HTMLElement>('[data-contact-sheet]');
 
-  if (intro && title && cover) {
+  if (intro && title && cover && sheet) {
     gsap.matchMedia().add('(min-height: 28rem) and (prefers-reduced-motion: no-preference)', () => {
       intro.dataset.reveal = '';
+      cover.dataset.reveal = '';
+      const coverTravel = () => parseFloat(getComputedStyle(cover).paddingBlockEnd);
 
-      gsap.from(title, {
-        scale: 0.92,
-        color: '#626262',
-        ease: 'power1.inOut',
+      const reveal = gsap.timeline({
         scrollTrigger: {
           trigger: cover,
-          start: 'bottom bottom',
-          end: () => `+=${intro.offsetHeight}`,
+          start: () => `bottom bottom+=${coverTravel()}`,
+          end: () => `+=${intro.offsetHeight + coverTravel()}`,
           scrub: true,
+          invalidateOnRefresh: true,
         },
       });
 
-      return () => { delete intro.dataset.reveal; };
+      reveal
+        .fromTo(sheet, { y: 0 }, { y: coverTravel, duration: 1, ease: 'none' }, 0)
+        .from(title, { scale: 0.92, color: '#626262', duration: 1, ease: 'power1.inOut' }, 0);
+
+      return () => {
+        delete intro.dataset.reveal;
+        delete cover.dataset.reveal;
+      };
     });
   }
 </script>

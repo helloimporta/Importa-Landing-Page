@@ -12,7 +12,9 @@ const { locale, title, description } = Astro.props;
 ---
 
 <div class="approach-sequence" data-approach-sequence style={{ '--card-count': approachCards.length }}>
-  <slot name="hero" />
+  <div class="approach-cover" data-approach-cover>
+    <slot name="hero" />
+  </div>
   <!-- The anchor follows the document even while the stage is pinned. -->
   <div id="approach" data-smooth-scroll-target aria-hidden="true"></div>
   <section class="approach" data-approach-stage aria-labelledby="approach-title">
@@ -26,7 +28,11 @@ const { locale, title, description } = Astro.props;
   </section>
   <div class="approach-curtain" data-approach-curtain>
     <div class="studio-cover" data-contact-cover>
-      <slot name="next" />
+      <div data-contact-sheet>
+        <div class="studio-sheet" data-studio-sheet>
+          <slot name="next" />
+        </div>
+      </div>
     </div>
     <slot name="under-curtain" />
   </div>
@@ -57,23 +63,40 @@ const { locale, title, description } = Astro.props;
     min-block-size: 100svh;
   }
 
+  .approach-sequence[data-animated] .approach-cover {
+    position: relative;
+    z-index: 1;
+    padding-block-end: 30svh;
+    pointer-events: none;
+  }
+
   .approach-sequence[data-animated] .approach-curtain {
     position: relative;
     z-index: 1;
-    margin-block-start: calc((var(--card-count) * 0.61 + 0.34) * 100svh);
-    background: var(--page-background);
+    margin-block-start: calc((var(--card-count) * 0.98 + 0.45) * 100svh);
+    padding-block-start: 36svh;
+    pointer-events: none;
   }
 
   @media (max-width: 47.999rem) {
     .approach-sequence[data-animated] .approach-curtain {
-      margin-block-start: calc((var(--card-count) * 0.58 + 0.34) * 100svh);
+      margin-block-start: calc((var(--card-count) * 1.02 + 0.42) * 100svh);
     }
   }
 
   .studio-cover {
     position: relative;
     z-index: 1;
+  }
+
+  .studio-cover[data-reveal] {
+    padding-block-end: 36svh;
+    pointer-events: none;
+  }
+
+  .studio-sheet {
     background: var(--page-background);
+    pointer-events: auto;
   }
 
   .approach-title {

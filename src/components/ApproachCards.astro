@@ -137,9 +137,12 @@ const { locale } = Astro.props;
   const stack = stage?.querySelector<HTMLElement>('[data-card-stack]');
   const intro = stage?.querySelector<HTMLElement>('[data-approach-copy]');
   const anchor = sequence?.querySelector<HTMLElement>('#approach');
+  const cover = sequence?.querySelector<HTMLElement>('[data-approach-cover]');
+  const hero = cover?.querySelector<HTMLElement>('[data-hero-curtain]');
   const curtain = sequence?.querySelector<HTMLElement>('[data-approach-curtain]');
+  const studio = curtain?.querySelector<HTMLElement>('[data-studio-sheet]');
 
-  if (sequence && stage && stack && intro && anchor && curtain) {
+  if (sequence && stage && stack && intro && anchor && cover && hero && curtain && studio) {
     const paths = [
       { side: 1, lift: -0.15, tilt: 24, rest: -4.2 },
       { side: -1, lift: 0.12, tilt: -23, rest: 3.5 },
@@ -183,6 +186,22 @@ const { locale } = Astro.props;
       sequence.dataset.animated = '';
       stack.dataset.animated = '';
 
+      const heroTravel = () => parseFloat(getComputedStyle(cover).paddingBlockEnd);
+      const studioTravel = () => parseFloat(getComputedStyle(curtain).paddingBlockStart);
+
+      // Compensate part of the scroll while the hero uncovers the approach.
+      gsap.fromTo(hero, { y: 0 }, {
+        y: heroTravel,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: cover,
+          start: () => `bottom bottom+=${heroTravel()}`,
+          end: 'bottom top',
+          scrub: true,
+          invalidateOnRefresh: true,
+        },
+      });
+
       let sceneVisible = false;
       let stackExited = false;
       const updateActiveArt = () => {
@@ -204,7 +223,7 @@ const { locale } = Astro.props;
           start: 'top top',
           endTrigger: curtain,
           end: 'top bottom',
-          scrub: 0.25,
+          scrub: 0.35,
           invalidateOnRefresh: true,
           onLeave: (trigger) => {
             trigger.getTween()?.progress(1);
@@ -264,14 +283,11 @@ const { locale } = Astro.props;
       timeline.to({}, { duration: 0.8 });
 
       // The next section scrolls over the stage while the cards recede.
-      gsap.to(stack, {
-        y: () => -Math.min(176, stage.clientHeight * 0.22),
-        opacity: 0,
-        ease: 'power1.inOut',
+      const studioEntrance = gsap.timeline({
         scrollTrigger: {
           trigger: curtain,
           start: 'top bottom',
-          end: 'top 8%',
+          end: () => `top 8%-=${studioTravel()}`,
           scrub: true,
           invalidateOnRefresh: true,
           onUpdate: ({ progress }) => {
@@ -282,6 +298,15 @@ const { locale } = Astro.props;
           },
         },
       });
+
+      studioEntrance
+        .fromTo(studio, { y: () => -studioTravel() }, { y: 0, duration: 1, ease: 'none' }, 0)
+        .to(stack, {
+          y: () => -Math.min(176, stage.clientHeight * 0.22),
+          opacity: 0,
+          duration: 1,
+          ease: 'power1.inOut',
+        }, 0);
 
       return () => {
         observer.disconnect();

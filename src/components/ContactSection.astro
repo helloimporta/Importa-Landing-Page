@@ -21,7 +21,7 @@ const blocks = stacks.flatMap((row, depth) => row.flatMap((height, column) =>
     y: (column + depth) / 4 - level / 2,
     depth: column + depth,
     level,
-    delay: 16 * column + 12 * depth + 170 * level,
+    delay: 16 * column + 12 * depth + 210 * level,
     dark: (column === 2 || column === 5) && level === height - 1,
   })),
 ));
@@ -32,11 +32,13 @@ const left = Math.min(...blocks.map(({ x }) => x));
 const top = Math.min(...blocks.map(({ y }) => y));
 const width = Math.max(...blocks.map(({ x }) => x)) - left + 1;
 const height = Math.max(...blocks.map(({ y }) => y)) - top + 1;
+const blockDuration = 470;
+const buildDuration = Math.max(...blocks.map(({ delay }) => delay)) + blockDuration;
 ---
 
 <section id="contact-cta" class="contact relative isolate overflow-hidden" aria-labelledby="contact-title">
   <HeroPattern />
-  <div class="construction" data-construction aria-hidden="true">
+  <div class="construction" data-construction data-build-duration={buildDuration} style={{ '--block-duration': `${blockDuration}ms` }} aria-hidden="true">
     <div class="construction-stage" style={{ '--stage-width': width, '--stage-height': height }}>
       {blocks.map((block) => (
         <div class="block" style={{
@@ -229,7 +231,7 @@ const height = Math.max(...blocks.map(({ y }) => y)) - top + 1;
     }
 
     [data-build-state='building'] .block {
-      animation: place-block 380ms var(--delay) cubic-bezier(0.52, 0, 0.85, 0.55) both;
+      animation: place-block var(--block-duration) var(--delay) cubic-bezier(0.52, 0, 0.85, 0.55) both;
     }
   }
 
@@ -285,7 +287,7 @@ const height = Math.max(...blocks.map(({ y }) => y)) - top + 1;
       }
 
       construction.dataset.buildState = 'building';
-      window.setTimeout(() => { construction.dataset.buildState = 'complete'; }, 1100);
+      window.setTimeout(() => { construction.dataset.buildState = 'complete'; }, Number(construction.dataset.buildDuration) + 50);
     }, { threshold: visibility });
 
     motion.addEventListener('change', (event) => {
