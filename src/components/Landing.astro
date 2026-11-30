@@ -36,7 +36,7 @@ const copy = landingCopy[locale];
     <div class="flex items-center gap-2.5 font-mono text-[0.6875rem] font-semibold uppercase sm:gap-5 sm:text-xs">
       <a
         href="#approach"
-        class="grid min-h-9 place-items-center rounded-md border border-[#292929] bg-[#292929] px-2.5 text-center text-white motion-safe:transition-colors hover:bg-[#fafafa] hover:text-[#292929] focus-visible:outline-[#292929] sm:px-4"
+        class="grid min-h-9 place-items-center rounded-md border border-[#292929] bg-lime px-2.5 text-center text-[#292929] motion-safe:transition-colors hover:bg-[#292929] hover:text-white focus-visible:outline-[#292929] sm:px-4"
       >
         {copy.hero.action}
       </a>
@@ -52,7 +52,7 @@ const copy = landingCopy[locale];
           <div class="relative mx-auto">
             <p class="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 font-mono text-[0.625rem] font-semibold tracking-[0.055em] uppercase sm:text-xs">
               <span>{copy.hero.studio}</span>
-              <span class="size-[3px] rounded-full bg-[#f33277]" aria-hidden="true"></span>
+              <span class="size-1 rounded-full bg-lime ring-1 ring-lime-ink" aria-hidden="true"></span>
               <span>{copy.hero.reach}</span>
             </p>
             <h1 class="hero-title relative mx-auto font-hero font-medium" id="hero-title">
@@ -168,8 +168,10 @@ const copy = landingCopy[locale];
   }
 
   .hero-title-warp {
-    color: #bb3458;
-    text-shadow: -0.037em 0.013em #51b9c4, 0.024em -0.009em #f14773;
+    color: var(--color-lime-ink);
+    text-shadow:
+      -0.037em 0.013em color-mix(in srgb, var(--color-lime-ink) 45%, transparent),
+      0.024em -0.009em var(--color-lime);
     filter: url('#hero-title-warp');
   }
 

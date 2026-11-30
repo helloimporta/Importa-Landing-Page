@@ -7,10 +7,11 @@
   --font-display: 'Bricolage Grotesque Variable', sans-serif;
   --font-hero: 'Urbanist Variable', sans-serif;
   --font-sans: 'DM Sans Variable', sans-serif;
-  --color-paper: #f5f0fa;
+  --color-paper: #f7f8f2;
   --color-ink: #241631;
   --color-violet: #bda5ec;
-  --color-lime: #ddfc8c;
+  --color-lime: #d7ff1e;
+  --color-lime-ink: #4c590d;
   --color-muted: #60526d;
   --color-rule: #dcd1e7;
 }

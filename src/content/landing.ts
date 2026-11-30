@@ -9,7 +9,7 @@ export const contactEmail: Record<Locale, string> = {
 export const approachCards = [
   {
     principle: 'Understand',
-    surface: '#edeae9',
+    surface: '#eceee6',
     description: {
       en: 'We listen first to understand who the project is for, what they need, and what the work has to achieve.',
       es: 'Escuchamos primero para entender a quién va dirigido el proyecto, qué necesita y qué debe lograr.',
@@ -17,7 +17,7 @@ export const approachCards = [
   },
   {
     principle: 'Design',
-    surface: '#eee5ea',
+    surface: '#edf0df',
     description: {
       en: 'We map how people will move through the site and prototype the key interactions so we can try them early.',
       es: 'Dibujamos el recorrido del sitio y prototipamos las interacciones clave para poder probarlas desde el inicio.',
@@ -25,7 +25,7 @@ export const approachCards = [
   },
   {
     principle: 'Build',
-    surface: '#e9e7e8',
+    surface: '#e8eae2',
     description: {
       en: 'We turn the prototype into a working site, build reusable components, and test it across devices.',
       es: 'Convertimos el prototipo en un sitio funcional, creamos componentes reutilizables y lo probamos en distintos dispositivos.',
@@ -33,7 +33,7 @@ export const approachCards = [
   },
   {
     principle: 'Improve',
-    surface: '#f0e3e9',
+    surface: '#ebeedc',
     description: {
       en: 'After launch, we look at how people use the site and prioritize changes that make it easier to use.',
       es: 'Después del lanzamiento, revisamos cómo se usa el sitio y priorizamos los cambios que facilitan su uso.',

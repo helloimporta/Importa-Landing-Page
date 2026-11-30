@@ -40,6 +40,7 @@ const { title, principles, quote } = Astro.props;
     gap: var(--studio-gutter);
     min-block-size: max(40rem, calc(100svh - 2 * var(--studio-gutter)));
     margin-inline: var(--studio-gutter);
+    padding-block-end: var(--studio-gutter);
   }
 
   .studio-panel,
@@ -90,7 +91,7 @@ const { title, principles, quote } = Astro.props;
     align-content: center;
     overflow: hidden;
     background: #292929;
-    color: #f3eef0;
+    color: #f4f4f4;
   }
 
   .quote-content,
@@ -100,7 +101,7 @@ const { title, principles, quote } = Astro.props;
 
   .quote-mark {
     display: block;
-    color: #ff77a0;
+    color: var(--color-lime);
     font-size: 4.25rem;
     font-weight: 700;
     line-height: 0.72;

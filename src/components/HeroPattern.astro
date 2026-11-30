@@ -7,7 +7,7 @@ const { tone = 'light' } = Astro.props;
 ---
 
 <canvas class="pattern pointer-events-none absolute inset-0 size-full" data-cross-pattern data-tone={tone} aria-hidden="true"></canvas>
-<span class="pattern-cursor pointer-events-none absolute top-0 left-0 z-10 size-2.5 -translate-1/2 rounded-full bg-[#f32a77]" data-cross-cursor aria-hidden="true" hidden></span>
+<span class="pattern-cursor pointer-events-none absolute top-0 left-0 z-10 size-2.5 -translate-1/2 rounded-full bg-lime" data-cross-cursor aria-hidden="true" hidden></span>
 
 <style>
   .pattern {
@@ -15,7 +15,7 @@ const { tone = 'light' } = Astro.props;
   }
 
   .pattern[data-tone='dark'] {
-    --pattern-ink: #f3eef028;
+    --pattern-ink: #f4f4f428;
   }
 
   .pattern:not([data-ready]) {
@@ -23,8 +23,12 @@ const { tone = 'light' } = Astro.props;
     background-size: 5px 5px;
   }
 
+  .pattern-cursor {
+    box-shadow: 0 0 0 1px var(--color-lime-ink);
+  }
+
   .pattern[data-tone='dark'] + .pattern-cursor {
-    box-shadow: 0 0 1rem #f32a77cc;
+    box-shadow: 0 0 1rem color-mix(in srgb, var(--color-lime) 80%, transparent);
   }
 </style>
 
@@ -48,7 +52,9 @@ const { tone = 'light' } = Astro.props;
     cursor: HTMLElement,
     titleEffect?: TitleEffect,
   ) {
-    const ink = getComputedStyle(canvas).getPropertyValue('--pattern-ink').trim();
+    const patternStyle = getComputedStyle(canvas);
+    const ink = patternStyle.getPropertyValue('--pattern-ink').trim();
+    const accent = patternStyle.getPropertyValue('--color-lime').trim();
     let columns = 0;
     let rows = 0;
     let scaleX = 1;
@@ -63,7 +69,7 @@ const { tone = 'light' } = Astro.props;
     const trail = new Map<number, Mark>();
     const trace: Trace[] = [];
 
-    function drawCell(index: number, pink = 0) {
+    function drawCell(index: number, accentOpacity = 0) {
       const left = (index % columns) * cellSize;
       const top = Math.floor(index / columns) * cellSize;
       const x = Math.round(left * scaleX);
@@ -78,9 +84,9 @@ const { tone = 'light' } = Astro.props;
       context.fillRect(x, y, dotRight - x, dotBottom - y);
       if (bridges[index]) context.fillRect(dotRight, dotBottom, right - dotRight, bottom - dotBottom);
 
-      if (pink <= 0) return;
-      context.fillStyle = '#f32a77';
-      context.globalAlpha = pink;
+      if (accentOpacity <= 0) return;
+      context.fillStyle = accent;
+      context.globalAlpha = accentOpacity;
       context.fillRect(x, y, dotRight - x, dotBottom - y);
       if (bridges[index]) context.fillRect(dotRight, dotBottom, right - dotRight, bottom - dotBottom);
       context.globalAlpha = 1;
@@ -295,10 +301,10 @@ const { tone = 'light' } = Astro.props;
             trail.delete(index);
             drawCell(index);
           } else {
-            const pink = Math.round(mark.opacity * fade(remaining) * 48) / 48;
-            if (pink !== mark.painted) {
-              drawCell(index, pink);
-              mark.painted = pink;
+            const accentOpacity = Math.round(mark.opacity * fade(remaining) * 48) / 48;
+            if (accentOpacity !== mark.painted) {
+              drawCell(index, accentOpacity);
+              mark.painted = accentOpacity;
             }
           }
         }
