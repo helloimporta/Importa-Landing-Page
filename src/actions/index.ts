@@ -4,6 +4,7 @@ import { z } from 'astro/zod';
 import { Resend } from 'resend';
 import { projectEnquiryCopy } from '../content/contact';
 import { contactEmail, locales } from '../content/landing';
+import { enquiryConfirmation } from '../emails/enquiry-confirmation';
 
 const budgetOptions = projectEnquiryCopy.en.budgetOptions;
 const budgetKeys = Object.keys(budgetOptions) as (keyof typeof budgetOptions)[];
@@ -48,9 +49,11 @@ export const server = {
         .map(([label, value]) => `${label}: ${value}`);
       const text = [...summary, '', `${copy.details}:`, enquiry.details].join('\n');
       const resend = new Resend(apiKey);
+      const from = getSecret('RESEND_FROM_EMAIL')?.trim() || 'Importa <form@importa.pro>';
+      const inbox = contactEmail[enquiry.locale];
       const { data, error } = await resend.emails.send({
-        from: getSecret('RESEND_FROM_EMAIL')?.trim() || 'Importa <form@importa.pro>',
-        to: contactEmail[enquiry.locale],
+        from,
+        to: inbox,
         replyTo: enquiry.email,
         subject: copy.submissionSubject,
         text,
@@ -61,6 +64,23 @@ export const server = {
       if (error || !data) {
         console.error('Resend could not send the project enquiry.', error?.name);
         throw new ActionError({ code: 'SERVICE_UNAVAILABLE' });
+      }
+
+      // The enquiry has already reached Resend even if its confirmation fails.
+      try {
+        const { data, error } = await resend.emails.send({
+          ...enquiryConfirmation(enquiry.locale),
+          from,
+          to: enquiry.email,
+          replyTo: inbox,
+        }, {
+          idempotencyKey: `project-confirmation/${enquiry.locale}/${enquiry.submissionId}`,
+        });
+        if (error || !data) {
+          console.error('Resend could not send the enquiry confirmation.', error?.name);
+        }
+      } catch {
+        console.error('The enquiry confirmation could not be prepared or sent.');
       }
     },
   }),
