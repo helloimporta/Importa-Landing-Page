@@ -14,7 +14,7 @@
   const cellSize = 5;
   const dotSize = 2;
   const maxBrushRadius = 70;
-  const trailDuration = 820;
+  const trailDuration = 600;
   const fade = gsap.parseEase('power1.in');
 
   type Point = { x: number; y: number };
@@ -176,14 +176,14 @@
         if (follower) hideCursor();
         return;
       }
+      cursor.hidden = false;
+      cursor.style.transform = `translate3d(${x}px, ${y}px, 0)`;
       if (follower?.x === x && follower.y === y) return;
 
       follower ??= { x, y };
-      const blend = Math.hypot(x - follower.x, y - follower.y) < 0.4 ? 1 : 1 - Math.exp(-delta / 105);
+      const blend = Math.hypot(x - follower.x, y - follower.y) < 0.4 ? 1 : 1 - Math.exp(-delta / 65);
       follower.x += (x - follower.x) * blend;
       follower.y += (y - follower.y) * blend;
-      cursor.hidden = false;
-      cursor.style.transform = `translate3d(${follower.x}px, ${follower.y}px, 0)`;
 
       if (!lastStamp) {
         stamp(follower.x, follower.y, now);
@@ -250,7 +250,7 @@
     resize();
     new ResizeObserver(resize).observe(canvas);
 
-    gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
+    gsap.matchMedia().add('(prefers-reduced-motion: no-preference) and (any-hover: hover) and (any-pointer: fine)', () => {
       let nextWave = 0;
       let nextTrail = 0;
 
