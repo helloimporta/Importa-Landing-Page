@@ -9,33 +9,25 @@ interface Props {
 
 const { title, action, email } = Astro.props;
 
+const towerLevels = [
+  { columns: 27, rows: 2 },
+  { columns: 23, rows: 9 },
+  { columns: 19, rows: 9 },
+  { columns: 13, rows: 8 },
+  { columns: 7, rows: 5 },
+  { columns: 1, rows: 4 },
+  { columns: 1, rows: 1 },
+];
+const towerRows = towerLevels.reduce((height, level) => height + level.rows, 0);
 ---
 
 <section class="contact relative isolate overflow-hidden" data-contact-cta aria-labelledby="contact-title">
   <HeroPattern />
   <div class="construction" aria-hidden="true">
-    <div class="assembly" data-construction>
-      <div class="board">
-        <div class="slot header-slot">
-          <div class="piece toolbar">
-            <span class="toolbar-dot"></span>
-            <span class="toolbar-dot"></span>
-            <span class="toolbar-dot"></span>
-          </div>
-        </div>
-        <div class="slot">
-          <div class="piece tasks">
-            <span class="task"><span></span></span>
-            <span class="task"><span></span></span>
-            <span class="task"><span></span></span>
-          </div>
-        </div>
-        <div class="slot">
-          <div class="piece completion">
-            <span class="badge"><span class="check"></span></span>
-          </div>
-        </div>
-      </div>
+    <div class="tower" data-construction style={{ '--tower-width': towerLevels[0].columns, '--tower-height': towerRows }}>
+      {towerLevels.map(({ columns, rows }, step) => (
+        <span class="tower-level" style={{ '--columns': columns, '--rows': rows, '--step': step }}></span>
+      ))}
     </div>
   </div>
   <div class="contact-copy relative">
@@ -73,139 +65,36 @@ const { title, action, email } = Astro.props;
     pointer-events: none;
   }
 
-  .assembly {
-    container-type: inline-size;
-    inline-size: min(90%, 38rem, 172cqh);
-    aspect-ratio: 1.85;
-    margin: 0 5% min(1.25rem, 4cqh);
-  }
-
-  .board {
-    --seam: clamp(0.5px, 0.23cqw, 1.25px);
-    --radius: 2.5cqw;
-    --depth: 0.85cqw;
-    display: grid;
-    grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
-    grid-template-rows: 9cqw minmax(0, 1fr);
-    gap: 2.2cqw;
-    block-size: 100%;
-    padding: 2.8cqw;
-    border: var(--seam) solid #989895;
-    border-radius: 4cqw;
-    background: #dbdbd6;
-    box-shadow: 0 1.35cqw 0 #a7a7a0, 0 1.55cqw 0 #83837d, 0 3cqw 5cqw #29292922;
-  }
-
-  .slot {
-    display: grid;
-    position: relative;
-  }
-
-  .slot::before {
-    position: absolute;
-    inset: 0;
-    border: var(--seam) dashed #8f8f89;
-    border-radius: var(--radius);
-    content: '';
-  }
-
-  .header-slot {
-    grid-column: 1 / -1;
-  }
-
-  .piece {
-    position: relative;
+  .tower {
     display: flex;
+    flex-direction: column-reverse;
     align-items: center;
-    min-inline-size: 0;
-    min-block-size: 0;
-    border: var(--seam) solid #292929;
-    border-radius: var(--radius);
-    box-shadow: 0 var(--depth) 0 var(--edge), inset 0 1px #ffffff48;
+    inline-size: min(58%, 16rem, 66cqh);
+    aspect-ratio: var(--tower-width) / var(--tower-height);
+    margin-inline-end: clamp(1rem, 9vw, 9rem);
   }
 
-  .toolbar {
-    --edge: #111;
-    gap: 1.15cqw;
-    padding-inline: 3cqw;
-    background: #292929;
-  }
-
-  .toolbar-dot {
-    inline-size: 1.6cqw;
-    aspect-ratio: 1;
-    border-radius: 50%;
-    background: #aaa;
-  }
-
-  .tasks {
-    --edge: #a7a7a0;
-    flex-direction: column;
-    align-items: stretch;
-    justify-content: space-between;
-    padding: 4.1cqw 4.4cqw;
-    background: #f7f8f2;
-  }
-
-  .task {
-    display: flex;
-    align-items: center;
-    gap: 2.25cqw;
-  }
-
-  .task::before {
+  .tower-level {
     flex: none;
-    inline-size: 4.5cqw;
-    aspect-ratio: 1;
-    border: var(--seam) solid #94948c;
-    border-radius: 0.8cqw;
-    background: #e5e5dd;
-    content: '';
+    inline-size: calc(100% * var(--columns) / var(--tower-width));
+    block-size: calc(100% * var(--rows) / var(--tower-height));
+    background-image: radial-gradient(circle closest-side, #292929 42%, transparent 57%);
+    background-size: calc(100% / var(--columns)) calc(100% / var(--rows));
   }
 
-  .task > span {
-    inline-size: 64%;
-    block-size: 0.95cqw;
-    border-radius: 999px;
-    background: #999990;
-  }
-
-  .task:nth-child(2) > span { inline-size: 48%; }
-  .task:nth-child(3) > span { inline-size: 56%; }
-
-  .completion {
-    --edge: #7d911e;
-    justify-content: center;
-    background: var(--color-lime);
-  }
-
-  .badge {
-    position: relative;
+  .tower-level:last-child {
     display: grid;
-    inline-size: 15cqw;
-    aspect-ratio: 1;
     place-items: center;
-    border: var(--seam) solid #292929;
+    background: none;
+  }
+
+  .tower-level:last-child::after {
+    inline-size: 55%;
+    aspect-ratio: 1;
+    border: 1px solid #292929;
     border-radius: 50%;
-    background: #292929;
-    color: var(--color-lime);
-  }
-
-  .badge::before {
-    position: absolute;
-    inset: -2.4cqw;
-    border: var(--seam) solid #29292973;
-    border-radius: inherit;
+    background: var(--color-lime);
     content: '';
-  }
-
-  .check {
-    inline-size: 3.1cqw;
-    block-size: 5.7cqw;
-    margin-block-start: -1cqw;
-    border: solid currentColor;
-    border-width: 0 0.8cqw 0.8cqw 0;
-    rotate: 45deg;
   }
 
   .contact-copy {
@@ -250,6 +139,10 @@ const { title, action, email } = Astro.props;
       place-items: center;
     }
 
+    .tower {
+      margin-inline-end: 0;
+    }
+
     .contact-copy {
       flex-direction: column;
       align-items: start;
@@ -275,7 +168,11 @@ const { title, action, email } = Astro.props;
 
     .construction {
       grid-area: 1 / 2;
-      align-items: center;
+      place-items: center;
+    }
+
+    .tower {
+      margin-inline-end: 0;
     }
 
     .contact-copy {
@@ -291,57 +188,33 @@ const { title, action, email } = Astro.props;
       transition: color 150ms ease, background-color 150ms ease;
     }
 
-    .toolbar { --offset: 0, -7cqw; --delay: 0.24s; }
-    .tasks { --offset: -10cqw, -3cqw; --delay: 0.43s; }
-    .completion { --offset: 6cqw, -7cqw; --delay: 0.68s; }
-
-    [data-state='waiting'] .piece {
+    [data-state='waiting'] .tower-level {
       opacity: 0;
     }
 
-    [data-state='building'] .board {
-      animation: raise-base 0.45s ease-out both;
+    [data-state='building'] .tower-level {
+      --level-time: 185ms;
+      animation: stack-level var(--level-time) calc(var(--step) * var(--level-time)) steps(var(--rows)) both;
     }
 
-    [data-state='building'] .piece {
-      animation: seat-piece 0.52s var(--delay) cubic-bezier(0.22, 0.8, 0.28, 1) both;
-    }
-
-    [data-state='building'] .badge {
-      animation: confirm-build 0.36s 1.03s cubic-bezier(0.2, 0.85, 0.35, 1.25) both;
-    }
-
-    [data-state='building'] .badge::before {
-      animation: pulse 3.6s 1.3s ease-out infinite backwards;
+    [data-state='building'] .tower-level:last-child::after {
+      animation: beacon-pulse 3.2s calc((var(--step) + 1) * var(--level-time)) ease-in-out infinite;
       animation-play-state: paused;
     }
 
-    [data-visible] .badge::before {
+    [data-visible] .tower-level:last-child::after {
       animation-play-state: running;
     }
   }
 
-  @keyframes raise-base {
-    from { opacity: 0.55; transform: translateY(2.5cqw); }
-    to { opacity: 1; transform: translateY(0); }
+  @keyframes stack-level {
+    from { clip-path: inset(100% 0 0); }
+    to { clip-path: inset(0); }
   }
 
-  @keyframes seat-piece {
-    0% { opacity: 0; transform: translate(var(--offset)); }
-    26% { opacity: 1; }
-    80% { transform: translateY(0.45cqw); }
-    100% { transform: translateY(0); }
-  }
-
-  @keyframes confirm-build {
-    from { opacity: 0; transform: scale(0.7); }
-    to { opacity: 1; transform: scale(1); }
-  }
-
-  @keyframes pulse {
-    0% { opacity: 0; transform: scale(0.78); }
-    12% { opacity: 1; }
-    48%, 100% { opacity: 0; transform: scale(1.28); }
+  @keyframes beacon-pulse {
+    0%, 58%, 100% { transform: scale(1); }
+    29% { transform: scale(1.65); }
   }
 </style>
 
