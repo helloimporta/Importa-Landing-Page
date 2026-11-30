@@ -9,51 +9,40 @@ interface Props {
 
 const { title, action, email } = Astro.props;
 
-// Each number is the height of a stack, from the back row to the front.
-const stacks = [
-  [1, 1, 2, 3, 4, 4, 3],
-  [1, 2, 3, 3, 3, 2, 1],
-  [1, 1, 2, 2, 2],
-];
-const blocks = stacks.flatMap((row, depth) => row.flatMap((height, column) =>
-  Array.from({ length: height }, (_, level) => ({
-    x: (column - depth) / 2,
-    y: (column + depth) / 4 - level / 2,
-    depth: column + depth,
-    level,
-    delay: 16 * column + 12 * depth + 210 * level,
-    dark: (column === 2 || column === 5) && level === height - 1,
-  })),
-));
-
-// Draw the back stacks first so the nearer faces overlap them.
-blocks.sort((a, b) => a.depth - b.depth || a.level - b.level);
-const left = Math.min(...blocks.map(({ x }) => x));
-const top = Math.min(...blocks.map(({ y }) => y));
-const width = Math.max(...blocks.map(({ x }) => x)) - left + 1;
-const height = Math.max(...blocks.map(({ y }) => y)) - top + 1;
-const blockDuration = 470;
-const buildDuration = Math.max(...blocks.map(({ delay }) => delay)) + blockDuration;
 ---
 
 <section class="contact relative isolate overflow-hidden" data-contact-cta aria-labelledby="contact-title">
   <HeroPattern />
-  <div class="construction" data-construction data-build-duration={buildDuration} style={{ '--block-duration': `${blockDuration}ms` }} aria-hidden="true">
-    <div class="construction-stage" style={{ '--stage-width': width, '--stage-height': height }}>
-      {blocks.map((block) => (
-        <div class="block" style={{
-          '--x': block.x - left,
-          '--y': block.y - top,
-          '--delay': `${block.delay}ms`,
-        }}>
-          <span class:list={['block-faces', { dark: block.dark, light: block.level % 2 === 0 && !block.dark }]}>
-            <span class="block-top"></span>
-            <span class="block-left"></span>
-            <span class="block-right"></span>
-          </span>
-        </div>
-      ))}
-    </div>
+  <div class="construction" aria-hidden="true">
+    <svg class="assembly" viewBox="0 0 420 216" data-construction focusable="false">
+      <g class="tracks">
+        <path class="input-track" pathLength="1" d="M78 67h32q8 0 14 6l28 29q6 6 14 6h16" />
+        <path class="input-track" pathLength="1" d="M78 149h32q8 0 14-6l28-29q6-6 14-6h16" />
+        <path class="previous-route" d="M234 108h14v38q0 8 8 8h56q8 0 8-8v-38h22" />
+        <path class="detour" pathLength="1" d="M234 108h14v38q0 8 8 8h56q8 0 8-8v-38h22" />
+        <path class="shortcut" pathLength="1" d="M234 108h108" />
+      </g>
+      <g class="part upper-feed">
+        <rect x="28" y="48" width="50" height="38" rx="5" />
+        <path class="detail" d="M40 61h24m-24 10h16" />
+      </g>
+      <g class="part lower-feed">
+        <rect x="28" y="130" width="50" height="38" rx="5" />
+        <circle class="pin" cx="44" cy="149" r="3" />
+        <circle class="pin" cx="57" cy="149" r="3" />
+      </g>
+      <g class="part junction">
+        <rect x="182" y="82" width="52" height="52" rx="5" />
+        <path class="joint" d="M182 109h18v-8h15v8h19" />
+      </g>
+      <g class="part outlet">
+        <rect x="342" y="91" width="48" height="34" rx="17" />
+        <circle class="pin" cx="366" cy="108" r="4" />
+      </g>
+      <g class="signal">
+        <circle cx="366" cy="108" r="7" />
+      </g>
+    </svg>
   </div>
   <div class="contact-copy relative">
     <h2 id="contact-title" class="contact-title font-hero font-medium text-balance">{title}</h2>
@@ -81,73 +70,35 @@ const buildDuration = Math.max(...blocks.map(({ delay }) => delay)) + blockDurat
   }
 
   .construction {
-    container-type: size;
+    position: relative;
     display: grid;
-    align-items: center;
     justify-items: end;
-    justify-self: end;
-    inline-size: min(100%, 48rem);
+    align-items: center;
+    min-block-size: 0;
     pointer-events: none;
   }
 
-  .construction-stage {
-    --stage-depth: calc(var(--stage-height) + 0.48);
-    --block-size: min(calc(100cqi / var(--stage-width)), calc(100cqb / var(--stage-depth)), clamp(5rem, 9vw, 9rem));
-    position: relative;
-    inline-size: calc(var(--block-size) * var(--stage-width));
-    block-size: calc(var(--block-size) * var(--stage-depth));
-    filter: drop-shadow(0 0.6rem 0.5rem #29292920);
+  .assembly {
+    display: block;
+    inline-size: min(100%, 42rem);
+    block-size: 100%;
+    min-block-size: 0;
+    max-block-size: 29rem;
+    stroke: #292929;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
 
-  .block {
-    position: absolute;
-    inset-inline-start: calc(var(--x) * var(--block-size));
-    inset-block-start: calc((var(--y) + 0.48) * var(--block-size));
-    inline-size: var(--block-size);
-    aspect-ratio: 1;
-  }
-
-  .block-faces {
-    --top-face: #dddde1;
-    --left-face: #c2c2c9;
-    --right-face: #a5a5af;
-    position: absolute;
-    inset: 0;
-    scale: 0.985;
-  }
-
-  .block-faces.light {
-    --top-face: #f8f8f9;
-    --left-face: #dcdce0;
-    --right-face: #bdbdc5;
-  }
-
-  .block-faces.dark {
-    --top-face: #c1c1c9;
-    --left-face: #9f9faa;
-    --right-face: #7c7c88;
-  }
-
-  .block-faces > span {
-    position: absolute;
-    inset: 0;
-  }
-
-  .block-top {
-    z-index: 1;
-    background: var(--top-face);
-    clip-path: polygon(50% 0, 100% 25%, 50% 51%, 0 25%);
-  }
-
-  .block-left {
-    background: var(--left-face);
-    clip-path: polygon(0 25%, 51% 50%, 51% 99.5%, 50% 100%, 0 75%);
-  }
-
-  .block-right {
-    background: var(--right-face);
-    clip-path: polygon(50% 50%, 100% 25%, 100% 75%, 50% 100%);
-  }
+  .tracks, .detail, .joint { fill: none; }
+  .previous-route { stroke: #909090; stroke-dasharray: 1 4; }
+  .detour { opacity: 0; }
+  .part { fill: #fafafa; }
+  .pin { fill: #292929; stroke: none; }
+  .lower-feed { fill: #dedede; }
+  .junction { fill: #292929; }
+  .joint { stroke: #fafafa; }
+  .signal { fill: var(--color-lime); }
 
   .contact-copy {
     display: flex;
@@ -227,29 +178,63 @@ const buildDuration = Math.max(...blocks.map(({ delay }) => delay)) + blockDurat
       transition: color 150ms ease, background-color 150ms ease;
     }
 
-    [data-build-state='waiting'] .block {
-      opacity: 0;
+    [data-state='waiting'] > * { opacity: 0; }
+
+    .upper-feed { --offset: -14px, -9px; --delay: 0s; }
+    .lower-feed { --offset: -14px, 9px; --delay: 0.12s; }
+    .junction { --offset: 0, -18px; --delay: 0.38s; }
+    .outlet { --offset: 16px, 0; --delay: 0.55s; }
+
+    [data-state='drawing'] .part {
+      animation: seat-piece 0.65s var(--delay) cubic-bezier(0.22, 0.7, 0.2, 1) both;
     }
 
-    [data-build-state='building'] .block {
-      animation: place-block var(--block-duration) var(--delay) cubic-bezier(0.52, 0, 0.85, 0.55) both;
+    [data-state='drawing'] .input-track,
+    [data-state='drawing'] .shortcut,
+    [data-state='drawing'] .detour {
+      stroke-dasharray: 1;
+      animation: join-pieces 0.65s 0.55s ease-in-out both;
+    }
+
+    [data-state='drawing'] .detour {
+      animation: join-pieces 0.7s 1.05s ease-in-out both, retire-route 0.45s 2.35s both;
+    }
+
+    [data-state='drawing'] .previous-route {
+      animation: reveal-route 0.45s 2.35s both;
+    }
+
+    [data-state='drawing'] .shortcut { animation-delay: 2s; }
+
+    [data-state='drawing'] .signal {
+      animation: test-connection 1s 2.55s ease-in-out both;
     }
   }
 
-  @keyframes place-block {
-    from {
-      opacity: 0;
-      translate: 0 -44%;
-    }
+  @keyframes seat-piece {
+    from { opacity: 0; transform: translate(var(--offset)); }
+    to { opacity: 1; transform: translate(0, 0); }
+  }
 
-    24% {
-      opacity: 1;
-    }
+  @keyframes join-pieces {
+    from { stroke-dashoffset: 1; }
+    to { stroke-dashoffset: 0; }
+  }
 
-    to {
-      opacity: 1;
-      translate: 0 0;
-    }
+  @keyframes retire-route {
+    from { opacity: 1; }
+    to { opacity: 0; }
+  }
+
+  @keyframes reveal-route {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  @keyframes test-connection {
+    from { opacity: 0; transform: translateX(-132px); }
+    15% { opacity: 1; }
+    to { opacity: 1; transform: translateX(0); }
   }
 </style>
 
@@ -264,8 +249,7 @@ const buildDuration = Math.max(...blocks.map(({ delay }) => delay)) + blockDurat
   const tail = finale?.querySelector<HTMLElement>('[data-contact-tail]');
   const track = contact?.closest<HTMLElement>('[data-contact-cta-track]');
   const footer = document.querySelector<HTMLElement>('[data-site-footer]');
-  const construction = contact?.querySelector<HTMLElement>('[data-construction]');
-  const action = contact?.querySelector<HTMLElement>('.contact-action');
+  const construction = contact?.querySelector<SVGSVGElement>('[data-construction]');
 
   if (contact && footer) {
     const reserveFooterSpace = () => {
@@ -312,38 +296,20 @@ const buildDuration = Math.max(...blocks.map(({ delay }) => delay)) + blockDurat
     });
   }
 
-  if (construction && action) {
-    const motion = matchMedia('(prefers-reduced-motion: reduce)');
-    const visibility = 0.15;
-    const rect = action.getBoundingClientRect();
-    const visibleWidth = Math.max(0, Math.min(rect.right, innerWidth) - Math.max(rect.left, 0));
-    const visibleHeight = Math.max(0, Math.min(rect.bottom, innerHeight) - Math.max(rect.top, 0));
-    const alreadyVisible = visibleWidth * visibleHeight >= rect.width * rect.height * visibility;
-    let firstObservation = true;
-    const observer = new IntersectionObserver(([entry]) => {
-      const initialObservation = firstObservation;
-      firstObservation = false;
-      if (entry.intersectionRatio < visibility) return;
+  if (construction) {
+    gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
+      construction.dataset.state = 'waiting';
+      const observer = new IntersectionObserver(([entry]) => {
+        if (!entry.isIntersecting || entry.intersectionRatio < 0.3) return;
+        construction.dataset.state = 'drawing';
+        observer.disconnect();
+      }, { threshold: 0.3 });
+      observer.observe(construction);
 
-      observer.disconnect();
-      if (initialObservation) {
-        construction.dataset.buildState = 'complete';
-        return;
-      }
-
-      construction.dataset.buildState = 'building';
-      window.setTimeout(() => { construction.dataset.buildState = 'complete'; }, Number(construction.dataset.buildDuration) + 50);
-    }, { threshold: visibility });
-
-    motion.addEventListener('change', (event) => {
-      if (!event.matches) return;
-      construction.dataset.buildState = 'complete';
-      observer.disconnect();
+      return () => {
+        observer.disconnect();
+        delete construction.dataset.state;
+      };
     });
-
-    if (!motion.matches && !alreadyVisible) {
-      construction.dataset.buildState = 'waiting';
-      observer.observe(action);
-    }
   }
 </script>
