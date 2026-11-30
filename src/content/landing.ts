@@ -61,6 +61,15 @@ export const landingCopy = {
       description:
         'We join your team when the work has to land. Bring us in for rebrands, campaigns and product launches where the details matter.',
     },
+    studio: {
+      title: 'From concept to the browser.',
+      description:
+        'Your team leads the creative direction. We join you to prototype interactions, build the site, and support the launch.',
+      quote: {
+        text: 'A site should feel as good to use as it looks.',
+        attribution: 'Importa, a note from the studio',
+      },
+    },
     contactIntro: 'Let’s talk\nabout your\nproject.',
     contact: {
       title: 'Build your next project with us',
@@ -83,6 +92,15 @@ export const landingCopy = {
       title: 'Un equipo creativo con el que puedes contar.',
       description:
         'Nos sumamos a tu equipo en proyectos donde cada detalle cuenta, desde renovaciones de marca y campañas hasta lanzamientos de producto.',
+    },
+    studio: {
+      title: 'De la idea al navegador.',
+      description:
+        'Tu equipo lleva la dirección creativa. Nos sumamos para prototipar interacciones, desarrollar el sitio y acompañar el lanzamiento.',
+      quote: {
+        text: 'Un sitio debe sentirse tan cuidado al usarlo como al verlo.',
+        attribution: 'Importa, nota del estudio',
+      },
     },
     contactIntro: 'Hablemos\nsobre tu\nproyecto.',
     contact: {

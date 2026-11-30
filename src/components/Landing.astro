@@ -10,6 +10,7 @@ import LanguageSwitcher from './LanguageSwitcher.astro';
 import ProjectEnquiry from './ProjectEnquiry.astro';
 import ProjectFaq from './ProjectFaq.astro';
 import SiteFooter from './SiteFooter.astro';
+import StudioSection from './StudioSection.astro';
 
 interface Props {
   locale: Locale;
@@ -79,6 +80,7 @@ const copy = landingCopy[locale];
         </section>
       </div>
     </ApproachSection>
+    <StudioSection {...copy.studio} />
     <ContactIntro title={copy.contactIntro} />
     <ProjectEnquiry {locale} />
     <ProjectFaq {locale} />

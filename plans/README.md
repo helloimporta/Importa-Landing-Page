@@ -6,11 +6,11 @@ Revalidación con la skill `improve` el 30 de noviembre de 2026 sobre `5442061`.
 
 | Plan | Resultado | Prioridad | Esfuerzo | Dependencia | Estado |
 |---|---|---|---|---|---|
-| [001](001-cierre-de-contacto.md) | Contacto operativo y montaje sincronizado | P1 | M | — | IN PROGRESS |
-| [002](002-ritmo-de-tarjetas.md) | Reparto más corto en escritorio y lista ligera en móvil | P1 | M | — | IN PROGRESS |
-| [003](003-estela-del-hero.md) | Puntero más directo y estela legible | P2 | M | — | IN PROGRESS |
-| [004](004-apertura-de-selectores.md) | Apertura sutil de los controles del formulario | P2 | S | — | IN PROGRESS |
-| [005](005-scroll-por-destino.md) | Scroll suave en anclas de exploración y salto accesible inmediato | P3 | S | 002 si se ejecutan ambos | TODO |
+| [001](001-cierre-de-contacto.md) | Contacto operativo y montaje sincronizado | P1 | M | — | DONE · `6cf4220` |
+| [002](002-ritmo-de-tarjetas.md) | Reparto más corto en escritorio y lista ligera en móvil | P1 | M | — | DONE · `32e1744` |
+| [003](003-estela-del-hero.md) | Puntero más directo y estela legible | P2 | M | — | DONE · `4f373d7` |
+| [004](004-apertura-de-selectores.md) | Apertura sutil de los controles del formulario | P2 | S | — | DONE · `d607217` |
+| [005](005-scroll-por-destino.md) | Scroll suave en anclas de exploración y salto accesible inmediato | P3 | S | 002 si se ejecutan ambos | IN PROGRESS |
 
 Ejecuta 001 y 002 primero. El 003 y el 004 se pueden hacer después en cualquier orden. El 005 se verifica tras el 002 para probar el destino `#approach` con la secuencia final. El 001 y el 003 tocan bloques distintos de `Landing.astro`. Cada plan describe su propio alcance, precondiciones y pruebas. Actualiza el estado de su fila al terminar.
 
@@ -43,3 +43,10 @@ Ejecuta 001 y 002 primero. El 003 y el 004 se pueden hacer después en cualquier
 - **Aumentar la frecuencia del canvas.** El código confirma el coste potencial de sus repintados y máscaras. Una subida de frecuencia requiere mediciones en hardware objetivo y puede aumentar el trabajo por frame.
 - **Cambiar el motor de scroll.** El pin y las transiciones ya tienen un punto claro de ajuste en GSAP y CSS. El arrastre y el teclado de la barra responden directamente.
 - **Animar cambios de mes, navegación de idioma o cierre del pie.** Son interacciones de actualización o navegación inmediata. El pie ya usa una entrada de 150 ms y sirve como referencia para los selectores.
+
+## Revisión de implementación
+
+- 001 · El montaje se verificó en Chromium con 41 piezas y una duración máxima de 970 ms. Ambas rutas pasan el caso de 390 × 660 en la base del plan. Con los textos de contacto agregados en el formulario local en curso, el primer campo en español empieza en y ≈ 662 px a 390 × 660. Se conservó ese contenido.
+- 002 · Chromium confirmó 2.000 px de recorrido a 1280 × 800, 200 px de pausa final, reversa, salto directo, pausa del arte fuera de vista y modos de movimiento reducido y sin JavaScript.
+- 003 · Chromium confirmó la interacción con puntero fino y la trama estática con emulación táctil. El cambio a movimiento reducido limpia la deformación del titular y deja la trama quieta en el hero y el cierre. Las comprobaciones pasaron en ambas rutas.
+- 004 · Los tres popovers se verificaron con una copia temporal de los cambios locales del formulario. Pasaron a 1280 × 800 y 390 × 660, en ambas rutas, con 150 ms de animación normal y sin animación con movimiento reducido. La copia se retiró del worktree al terminar.

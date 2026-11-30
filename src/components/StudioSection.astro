@@ -1,0 +1,115 @@
+---
+interface Props {
+  title: string;
+  description: string;
+  quote: {
+    text: string;
+    attribution: string;
+  };
+}
+
+const { title, description, quote } = Astro.props;
+---
+
+<section class="studio" aria-labelledby="studio-title">
+  <div class="studio-panel">
+    <h2 id="studio-title" class="studio-title font-hero font-medium">{title}</h2>
+    <p class="studio-description">{description}</p>
+  </div>
+  <figure class="quote-panel">
+    <span class="quote-mark font-hero" aria-hidden="true">“</span>
+    <blockquote class="font-hero font-medium">
+      <p>{quote.text}</p>
+    </blockquote>
+    <figcaption>{quote.attribution}</figcaption>
+  </figure>
+</section>
+
+<style>
+  .studio {
+    --studio-gutter: clamp(0.75rem, 2vw, 1.5rem);
+    display: grid;
+    gap: var(--studio-gutter);
+    margin-inline: var(--studio-gutter);
+  }
+
+  .studio-panel,
+  .quote-panel {
+    min-inline-size: 0;
+    padding: clamp(1.5rem, 3.8vw, 4.75rem);
+    border-radius: clamp(1rem, 2vw, 1.5rem);
+  }
+
+  .studio-panel {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: clamp(2.5rem, 6vw, 5rem);
+    background: #fafafa;
+    color: #292929;
+  }
+
+  .studio-title {
+    max-inline-size: 7.5em;
+    font-size: clamp(2.5rem, 6vw, 7rem);
+    line-height: 0.91;
+    letter-spacing: -0.06em;
+    text-wrap: balance;
+  }
+
+  .studio-description {
+    max-inline-size: 36ch;
+    font-size: clamp(1rem, 1.45vw, 1.375rem);
+    line-height: 1.45;
+    text-wrap: pretty;
+  }
+
+  .quote-panel {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    align-content: center;
+    overflow: hidden;
+    background: #292929;
+    color: #f3eef0;
+  }
+
+  .quote-panel::before {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background:
+      radial-gradient(circle, #f3eef02b 1px, transparent 1.25px) 0 0 / 6px 6px,
+      radial-gradient(circle, #f3eef015 1px, transparent 1.25px) 3px 3px / 6px 6px;
+    mask-image: linear-gradient(145deg, #000, #0006 53%, #0002 88%);
+    content: '';
+  }
+
+  .quote-mark {
+    display: block;
+    color: #ff77a0;
+    font-size: 4.25rem;
+    font-weight: 700;
+    line-height: 0.72;
+  }
+
+  blockquote {
+    max-inline-size: 13em;
+    font-size: clamp(2rem, 4.15vw, 5.25rem);
+    line-height: 0.98;
+    letter-spacing: -0.052em;
+    text-wrap: balance;
+  }
+
+  figcaption {
+    margin-block-start: 1.5rem;
+    font-size: clamp(0.875rem, 1.2vw, 1.125rem);
+  }
+
+  @media (min-width: 48rem) {
+    .studio {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 4fr);
+      min-block-size: clamp(27rem, 74svh, 47rem);
+    }
+  }
+</style>
