@@ -9,7 +9,7 @@ export const contactEmail: Record<Locale, string> = {
 export const approachCards = [
   {
     principle: 'Understand',
-    surface: '#eceee6',
+    surface: '#fafafa',
     title: { en: 'Understand', es: 'Entender' },
     description: {
       en: 'We talk to the people who do the work and look at the process, constraints, and business goals to find what’s causing the problem.',
@@ -18,7 +18,7 @@ export const approachCards = [
   },
   {
     principle: 'Design',
-    surface: '#edf0df',
+    surface: '#e8e8e8',
     title: { en: 'Design', es: 'Diseñar' },
     description: {
       en: 'We compare options and choose the simplest approach that meets your needs. Sometimes a change to the process or an existing tool is enough.',
@@ -27,7 +27,7 @@ export const approachCards = [
   },
   {
     principle: 'Build',
-    surface: '#e8eae2',
+    surface: '#fff',
     title: { en: 'Build', es: 'Implementar' },
     description: {
       en: 'We configure, integrate, or build the solution and test it with your team. We consider security and maintainability from the start.',
@@ -36,7 +36,7 @@ export const approachCards = [
   },
   {
     principle: 'Improve',
-    surface: '#ebeedc',
+    surface: '#f2f2f2',
     title: { en: 'Improve', es: 'Mejorar' },
     description: {
       en: 'We review how the solution performs in day-to-day work, listen to the people using it, and prioritize improvements based on what we learn.',
@@ -70,10 +70,10 @@ export const landingCopy = {
     services: {
       title: 'Services',
       items: [
-        { title: 'Technology consulting', description: 'Assess your systems, compare tools, and decide what to improve first.' },
-        { title: 'Software engineering', description: 'Build custom software, modernize existing applications, or connect systems that need to share data.' },
-        { title: 'Business process automation', description: 'Simplify workflows and reduce repetitive tasks such as data entry and approval reminders.' },
-        { title: 'AI consulting and integration', description: 'Assess where AI can help, then test uses such as document processing or internal assistants.' },
+        { title: 'Technology consulting', description: 'Choose the right tools and decide what to improve first.' },
+        { title: 'Software engineering', description: 'Build custom software and improve existing systems.' },
+        { title: 'Business process automation', description: 'Cut manual work on tasks like approval reminders.' },
+        { title: 'AI integration', description: 'Use AI for tasks like processing documents.' },
       ],
       quote: {
         text: 'A good solution makes work easier for the people who use it.',
@@ -108,10 +108,10 @@ export const landingCopy = {
     services: {
       title: 'Servicios',
       items: [
-        { title: 'Consultoría tecnológica', description: 'Evalúa tus sistemas, compara herramientas y decide por dónde empezar.' },
-        { title: 'Ingeniería de software', description: 'Desarrolla software a medida, moderniza tus aplicaciones o integra sistemas que necesitan compartir datos.' },
-        { title: 'Automatización de procesos', description: 'Simplifica procesos y reduce tareas repetitivas como registrar datos o enviar recordatorios de aprobación.' },
-        { title: 'Consultoría e integración de IA', description: 'Evalúa dónde puede servir la inteligencia artificial y prueba aplicaciones como el procesamiento de documentos o los asistentes internos.' },
+        { title: 'Consultoría tecnológica', description: 'Prioriza mejoras y elige las herramientas adecuadas.' },
+        { title: 'Ingeniería de software', description: 'Crea software a medida y mejora tus sistemas actuales.' },
+        { title: 'Automatización de procesos', description: 'Reduce tareas manuales como enviar recordatorios de aprobación.' },
+        { title: 'Integración de IA', description: 'Usa la IA para tareas como procesar documentos.' },
       ],
       quote: {
         text: 'Una buena solución facilita el trabajo de quienes la usan.',

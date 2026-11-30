@@ -10,24 +10,24 @@ export const projectFaqCopy = {
         link: { href: '#approach', label: 'See how we work.' },
       },
       {
-        question: 'What kinds of projects can you help with?',
-        answer: 'We help businesses modernize systems, build internal tools, connect applications, automate repetitive work, and evaluate practical uses for AI.',
+        question: 'What does technology consulting include?',
+        answer: 'We review your tools and processes, compare ways to solve the problem, and help you decide where to invest. That might mean making better use of a system you already have.',
       },
       {
-        question: 'When does custom software make sense?',
-        answer: 'Custom software can make sense when existing tools can’t support a critical workflow or integration. We compare those options with building from scratch and consider what each will take to maintain.',
+        question: 'What does software engineering involve?',
+        answer: 'It covers designing, building, testing, and maintaining software. For example, we can build an internal tool when available products don’t support a workflow your team relies on.',
       },
       {
         question: 'Can you integrate the tools we already use?',
         answer: 'We review how your systems exchange data and where people still have to move it manually. That helps us identify what we can connect and where a process change would help.',
       },
       {
-        question: 'How do you decide what to automate?',
-        answer: 'We look for frequent, well-understood tasks that take time or cause errors. We simplify the process first and agree on how to measure whether automation is helping.',
+        question: 'What is business process automation?',
+        answer: 'It uses software to handle repeatable steps, such as sending an approval request when a form comes in. We simplify the process first and agree on how to measure the time saved.',
       },
       {
-        question: 'How do you decide whether AI is a good fit?',
-        answer: 'We look at the task, the data available, and how much accuracy it requires. We compare AI with simpler options and define what people should review before putting it into use.',
+        question: 'What does it mean to integrate AI?',
+        answer: 'It means adding AI to a tool or workflow. For example, AI can extract information from documents and flag uncertain results for review. We assess whether it suits the task, the data, and the accuracy you need.',
       },
       {
         question: 'Can you help improve an existing solution?',
@@ -50,24 +50,24 @@ export const projectFaqCopy = {
         link: { href: '#approach', label: 'Conoce cómo trabajamos.' },
       },
       {
-        question: '¿En qué tipo de proyectos pueden ayudarnos?',
-        answer: 'Ayudamos a empresas a modernizar sistemas, crear herramientas internas, conectar aplicaciones, automatizar tareas repetitivas y evaluar usos concretos de la IA.',
+        question: '¿Qué incluye la consultoría tecnológica?',
+        answer: 'Revisamos tus herramientas y procesos, comparamos alternativas y te ayudamos a decidir dónde invertir. A veces basta con aprovechar mejor un sistema que ya usas.',
       },
       {
-        question: '¿Cuándo conviene desarrollar software a medida?',
-        answer: 'Puede convenir cuando las herramientas disponibles no cubren un proceso o una integración clave. Comparamos lo que ya existe con el desarrollo a medida y evaluamos qué requiere mantener cada opción.',
+        question: '¿Qué abarca la ingeniería de software?',
+        answer: 'Abarca el diseño, el desarrollo, las pruebas y el mantenimiento de software. Por ejemplo, podemos crear una herramienta interna si las opciones disponibles no cubren un proceso clave de tu equipo.',
       },
       {
         question: '¿Pueden integrar las herramientas que ya usamos?',
         answer: 'Revisamos cómo comparten datos tus sistemas y en qué puntos tu equipo todavía tiene que moverlos a mano. Así vemos qué podemos conectar y dónde sería útil ajustar el proceso.',
       },
       {
-        question: '¿Cómo deciden qué automatizar?',
-        answer: 'Buscamos tareas frecuentes y bien definidas que consumen tiempo o generan errores. Primero simplificamos el proceso y acordamos cómo evaluar si la automatización está ayudando.',
+        question: '¿Qué es la automatización de procesos empresariales?',
+        answer: 'Consiste en usar software para ejecutar pasos repetitivos, como enviar una solicitud de aprobación al recibir un formulario. Primero simplificamos el proceso y acordamos cómo medir el tiempo ahorrado.',
       },
       {
-        question: '¿Cómo saben si vale la pena usar inteligencia artificial?',
-        answer: 'Evaluamos la tarea, los datos disponibles y la precisión necesaria. Comparamos la IA con opciones más sencillas y definimos qué deberá revisar el equipo antes de ponerla en uso.',
+        question: '¿Qué significa integrar inteligencia artificial?',
+        answer: 'Significa incorporar IA a una herramienta o proceso. Por ejemplo, puede extraer datos de documentos y señalar resultados dudosos para que tu equipo los revise. Evaluamos si encaja con la tarea, los datos disponibles y la precisión que necesitas.',
       },
       {
         question: '¿Pueden ayudarnos a mejorar un sistema existente?',

@@ -6,234 +6,126 @@ interface Props {
 }
 
 const { principle } = Astro.props;
-const improvementCurve = 'M113 204c28 0 42-36 75-36s35 12 54-20 34-31 65-49';
 ---
 
-<svg class="principle-art" viewBox="0 0 420 310" aria-hidden="true" focusable="false">
+<svg class="principle-art" viewBox="0 0 320 136" aria-hidden="true" focusable="false">
   {principle === 'Understand' && (
     <>
-      <path class="guide" d="M77 149h266M210 58v194" />
-      <circle cx="126" cy="149" r="44" class="lime-pale" />
-      <circle cx="182" cy="149" r="44" class="lime-light" />
-      <circle cx="238" cy="149" r="44" class="lime-mid" />
-      <circle cx="294" cy="149" r="44" class="lime-pale" />
-      <g class="search-lens">
-        <g class="lens-sweep">
-          <path d="m254 190 44 44" class="ink" stroke-width="11" stroke-linecap="round" />
-          <circle cx="213" cy="149" r="58" class="lime-pale ink" stroke-width="3" />
-          <circle cx="213" cy="149" r="46" class="lime-light" />
-          <path d="M176 149h74m-37-37v74" class="guide" />
-          <circle cx="213" cy="149" r="13" class="lime-accent" />
-          <circle cx="213" cy="149" r="24" class="lime-outline" />
-        </g>
-      </g>
+      <path class="guide" d="M38 68h244" />
+      {[64, 96, 128, 160, 192, 224, 256].map((x) => <circle cx={x} cy="68" r="2.6" />)}
+      <circle class="signal" cx="192" cy="68" r="6" />
+      <path class="trace scanner" d="M177 60v-7h7m16 0h7v7m0 16v7h-7m-16 0h-7v-7" />
     </>
   )}
-
   {principle === 'Design' && (
     <>
-      <path class="guide" d="M71 155h278M210 48v214" />
-      <rect x="92" y="75" width="236" height="160" rx="13" class="paper ink" stroke-width="2.5" />
-      <path d="M92 106h236m-134 0v129" class="ink" opacity=".27" />
-      <circle cx="109" cy="91" r="3" class="lime-accent" />
-      <circle cx="120" cy="91" r="3" class="lime-mid" />
-      <circle cx="131" cy="91" r="3" class="lime-light" />
-      <g class="design-copy" stroke-linecap="round">
-        <path d="M112 149h62" class="lime-outline" stroke-width="6" />
-        <path d="M112 168h48m-48 15h56m-56 15h28" class="ink" stroke-width="3" opacity=".32" />
-      </g>
-      <g class="design-shape">
-        <g class="design-resize">
-          <circle cx="263" cy="169" r="45" class="lime-light" />
-          <circle cx="278" cy="157" r="27" class="lime-mid" />
-          <path d="M219 169h88m-44-44v88" class="guide" />
-          <rect x="217" y="123" width="92" height="92" class="lime-outline" />
-          <path d="M213 119h8v8h-8zM305 119h8v8h-8zM213 211h8v8h-8zM305 211h8v8h-8z" class="lime-accent" />
-        </g>
-      </g>
+      <path class="trace" d="M40 68h48l38-38h66l38 38h50M88 68l32 32h78l32-32" />
+      <circle cx="40" cy="68" r="3" />
+      <circle cx="280" cy="68" r="3" />
+      <circle class="signal route-signal" r="6" />
     </>
   )}
-
   {principle === 'Build' && (
     <>
-      <path d="M88 155h244M210 37v236" class="guide" />
-      <rect x="115" y="60" width="190" height="190" rx="19" class="guide" />
-      <g class="build-piece" style="--piece-x: -37px; --piece-y: -27px">
-        <g class="build-shift">
-          <rect x="122" y="67" width="84" height="84" rx="13" class="lime-pale ink" />
-          <path d="M206 151h-43a43 43 0 0 1 43-43z" class="lime-mid" />
-          <circle cx="141" cy="86" r="4" class="lime-accent" />
-        </g>
-      </g>
-      <g class="build-piece" style="--piece-x: 37px; --piece-y: -27px">
-        <g class="build-shift">
-          <rect x="214" y="67" width="84" height="84" rx="13" class="lime-light ink" />
-          <path d="M214 151v-43a43 43 0 0 1 43 43z" class="lime-mid" />
-          <circle cx="279" cy="86" r="4" class="lime-accent" />
-        </g>
-      </g>
-      <g class="build-piece" style="--piece-x: -37px; --piece-y: 27px">
-        <g class="build-shift">
-          <rect x="122" y="159" width="84" height="84" rx="13" class="lime-light ink" />
-          <path d="M206 159v43a43 43 0 0 1-43-43z" class="lime-mid" />
-          <circle cx="141" cy="224" r="4" class="lime-accent" />
-        </g>
-      </g>
-      <g class="build-piece" style="--piece-x: 37px; --piece-y: 27px">
-        <g class="build-shift">
-          <rect x="214" y="159" width="84" height="84" rx="13" class="lime-pale ink" />
-          <path d="M214 159h43a43 43 0 0 1-43 43z" class="lime-mid" />
-          <circle cx="279" cy="224" r="4" class="lime-accent" />
-        </g>
+      <path class="trace" d="M40 90h53l24-24h21m46-16h33l20-20h43" />
+      <circle cx="40" cy="90" r="3" />
+      <circle cx="280" cy="30" r="3" />
+      <g class="connector">
+        <path class="trace" d="M138 66h16l16-16h14" />
+        <rect class="signal" x="156" y="52" width="12" height="12" rx="2" />
       </g>
     </>
   )}
-
   {principle === 'Improve' && (
     <>
-      <path d="M95 74v157h237m-237-49h237m-237-49h237m-237-49h237" class="guide" />
-      <circle cx="113" cy="204" r="22" class="lime-pale" />
-      <circle cx="188" cy="168" r="31" class="lime-light" />
-      <circle cx="242" cy="148" r="36" class="lime-light" />
-      <g class="improve-target">
-        <circle cx="307" cy="99" r="50" class="lime-light" />
-        <circle cx="307" cy="99" r="34" class="lime-outline" opacity=".55" />
-        <circle cx="307" cy="99" r="9" class="lime-accent" />
-      </g>
-      <path d={improvementCurve} class="lime-outline" opacity=".22" stroke-width="4" stroke-linecap="round" />
-      <path d={improvementCurve} pathLength="1" class="improve-line lime-outline" stroke-width="4" stroke-linecap="round" />
-      <path d={improvementCurve} pathLength="1" class="improve-sweep" stroke-width="6" stroke-linecap="round" />
-      <circle cx="113" cy="204" r="5" class="lime-accent" />
+      <path class="guide" d="M102 78l52-44h18l48 44" />
+      <path class="trace" d="M40 78h62m118 0h60" />
+      <path class="trace shortcut" d="M102 78l52-44h18l48 44" />
+      <circle cx="40" cy="78" r="3" />
+      <circle cx="280" cy="78" r="3" />
+      <circle class="signal adjustment" cx="163" cy="34" r="6" />
     </>
   )}
 </svg>
 
 <style>
   .principle-art {
-    --remaining: calc(1 - var(--art-progress, 1));
-    position: relative;
     display: block;
-    inline-size: 100%;
+    inline-size: min(100%, 34rem);
     block-size: 100%;
+    margin-inline: auto;
+    fill: #292929;
   }
 
-  .paper { fill: var(--color-paper); }
-  .lime-pale { fill: color-mix(in srgb, var(--color-lime) 12%, var(--color-paper)); }
-  .lime-light { fill: color-mix(in srgb, var(--color-lime) 26%, var(--color-paper)); }
-  .lime-mid { fill: color-mix(in srgb, var(--color-lime) 44%, var(--color-paper)); }
-  .lime-accent { fill: var(--color-lime); }
-  .ink { stroke: #292929; }
-
-  path.ink,
-  .lime-outline,
-  .guide {
+  .trace, .guide {
     fill: none;
-  }
-
-  .lime-outline { stroke: color-mix(in srgb, var(--color-lime) 32%, var(--color-lime-ink)); }
-
-  .guide {
     stroke: #292929;
-    stroke-dasharray: 3 5;
-    opacity: 0.3;
+    stroke-width: 1.6;
+    stroke-linejoin: round;
+    stroke-linecap: round;
   }
 
-  .search-lens,
-  .design-shape,
-  .improve-target {
-    transform-box: fill-box;
-    transform-origin: center;
+  .guide {
+    stroke: #999;
+    stroke-width: 1;
+    stroke-dasharray: 2 4;
   }
 
-  .search-lens {
-    transform: translate(calc(-55px * var(--remaining)), calc(18px * var(--remaining)))
-      rotate(calc(-14deg * var(--remaining))) scale(calc(1 - 0.16 * var(--remaining)));
+  .signal {
+    fill: var(--color-lime);
+    stroke: #292929;
+    stroke-width: 1.3;
   }
 
-  .design-copy {
-    transform: translateX(calc(-29px * var(--remaining)));
-    opacity: calc(1 - 0.5 * var(--remaining));
+  /* One trip out along the upper route, one return along the lower. */
+  .route-signal {
+    offset-path: path('M40 68h48l38-38h66l38 38h50h-50l-32 32h-78l-32-32H40');
+    offset-distance: 25%;
   }
 
-  .design-shape {
-    transform: translate(calc(33px * var(--remaining)), calc(-20px * var(--remaining)))
-      rotate(calc(19deg * var(--remaining))) scale(calc(1 - 0.19 * var(--remaining)));
+  .shortcut {
+    transform-origin: 0 78px;
+    transform: scaleY(0.25);
   }
 
-  .build-piece {
-    transform: translate(calc(var(--piece-x) * var(--remaining)), calc(var(--piece-y) * var(--remaining)));
-  }
-
-  .improve-target {
-    transform: scale(calc(1 - 0.36 * var(--remaining)));
-    opacity: calc(1 - 0.65 * var(--remaining));
-  }
-
-  .improve-line {
-    stroke-dasharray: 1;
-    stroke-dashoffset: var(--remaining);
-  }
-
-  .improve-sweep {
-    fill: none;
-    stroke: var(--color-lime-ink);
-    stroke-dasharray: 0.16 1.2;
-    opacity: 0;
-  }
+  .adjustment { transform: translateY(33px); }
 
   @media (prefers-reduced-motion: no-preference) {
-    .lens-sweep,
-    .design-resize {
-      transform-box: fill-box;
-      transform-origin: center;
-    }
+    .scanner { animation: scan 6s ease-in-out infinite; }
+    .route-signal { animation: compare-routes 8s ease-in-out infinite; }
+    .connector { animation: connect 5s ease-in-out infinite; }
+    .shortcut { animation: refine-path 6s ease-in-out infinite; }
+    .adjustment { animation: refine-node 6s ease-in-out infinite; }
 
-    .lens-sweep {
-      animation: lens-search 4.4s ease-in-out infinite;
-    }
-
-    .design-resize {
-      animation: resize-selection 4.3s ease-in-out infinite;
-    }
-
-    .build-shift {
-      animation: fit-piece 3.8s ease-in-out infinite;
-    }
-
-    .build-piece:nth-of-type(even) .build-shift {
-      animation-delay: 0.24s;
-    }
-
-    .improve-sweep {
-      animation: follow-curve 3.6s linear infinite;
-    }
-
-    .lens-sweep,
-    .design-resize,
-    .build-shift,
-    .improve-sweep {
+    .scanner, .route-signal, .connector, .shortcut, .adjustment {
       animation-play-state: var(--art-idle, paused);
     }
   }
 
-  @keyframes lens-search {
-    27% { transform: translate(-24px, 5px) rotate(-5deg); }
-    66% { transform: translate(22px, -7px) rotate(4deg); }
+  @keyframes scan {
+    0%, 36%, 100% { transform: translateX(0); }
+    52%, 61% { transform: translateX(-64px); }
+    72%, 80% { transform: translateX(-32px); }
   }
 
-  @keyframes resize-selection {
-    28% { transform: translate(-4px, 2px) scale(0.83, 1.12); }
-    66% { transform: translate(4px, -3px) scale(1.13, 0.88); }
+  @keyframes compare-routes {
+    0%, 9% { offset-distance: 0%; }
+    45%, 57% { offset-distance: 50.5%; }
+    94%, 100% { offset-distance: 100%; }
   }
 
-  @keyframes fit-piece {
-    42% { transform: translate(calc(var(--piece-x) * 0.36), calc(var(--piece-y) * 0.36)); }
-    82%, 100% { transform: translate(0, 0); }
+  @keyframes connect {
+    0%, 48%, 100% { transform: translate(0, 0); }
+    68%, 80% { transform: translate(-5px, -14px); }
   }
 
-  @keyframes follow-curve {
-    0% { stroke-dashoffset: 0.16; opacity: 0; }
-    10%, 84% { opacity: 1; }
-    100% { stroke-dashoffset: -1; opacity: 0; }
+  @keyframes refine-path {
+    0%, 42%, 100% { transform: scaleY(0.25); }
+    66%, 76% { transform: scaleY(0.88); }
+  }
+
+  @keyframes refine-node {
+    0%, 42%, 100% { transform: translateY(33px); }
+    66%, 76% { transform: translateY(5.28px); }
   }
 </style>

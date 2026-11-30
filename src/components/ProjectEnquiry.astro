@@ -13,6 +13,7 @@ interface Props {
 const { locale } = Astro.props;
 const copy = projectEnquiryCopy[locale];
 const email = contactEmail[locale];
+const bookingUrl = 'https://cal.com/importa';
 const privacy = legalCopy[locale].documents.privacy;
 ---
 
@@ -21,6 +22,7 @@ const privacy = legalCopy[locale].documents.privacy;
     <h3 id="enquiry-title" class="font-hero font-medium">{copy.title}</h3>
     <p>{copy.description}</p>
     <p>{copy.emailIntro}{' '}<a href={`mailto:${email}`}>{email}</a>.</p>
+    <p><a href={bookingUrl} target="_blank" rel="noopener">{copy.bookingAction}</a></p>
     <p>{copy.whatsappIntro}{' '}<a href="#">WhatsApp</a>.</p>
   </div>
 
@@ -121,6 +123,7 @@ const privacy = legalCopy[locale].documents.privacy;
       <div>
         <h4 class="font-hero font-medium" tabindex="-1" aria-describedby="enquiry-confirmation-message">{copy.sent}</h4>
         <p id="enquiry-confirmation-message">{copy.sentMessage}</p>
+        <p><a href={bookingUrl} target="_blank" rel="noopener">{copy.bookingAction}</a>{' '}{copy.bookingTiming}</p>
       </div>
       <button class="send-another" type="button">{copy.sendAnother}</button>
     </div>
@@ -337,7 +340,7 @@ const privacy = legalCopy[locale].documents.privacy;
     font-size: 0.8125rem;
   }
 
-  :is(.enquiry-intro, .form-footer) a {
+  :is(.enquiry-intro, .enquiry-confirmation, .form-footer) a {
     text-decoration: underline;
     text-underline-offset: 0.2em;
   }
