@@ -1,49 +1,47 @@
 export const locales = ['en', 'es'] as const;
 export type Locale = (typeof locales)[number];
 
-// Placeholder imagery from Unsplash.
+export const contactEmail: Record<Locale, string> = {
+  en: 'hello@importa.pro',
+  es: 'hola@importa.pro',
+};
+
 export const approachCards = [
   {
-    // Victoria Wang · https://unsplash.com/photos/65poDDgpvoQ
     principle: 'Understand',
-    image: '/approach/editorial.webp',
-    surface: '#e8e5df',
+    surface: '#edeae9',
     description: {
       en: 'We listen first to understand who the project is for, what they need, and what the work has to achieve.',
       es: 'Escuchamos primero para entender a quién va dirigido el proyecto, qué necesita y qué debe lograr.',
     },
   },
   {
-    // Luke Hales · https://unsplash.com/photos/fN3HqYX3MBg
     principle: 'Design',
-    image: '/approach/launch.webp',
-    surface: '#e0e6ed',
+    surface: '#eee5ea',
     description: {
       en: 'We map how people will move through the site and prototype the key interactions so we can try them early.',
       es: 'Dibujamos el recorrido del sitio y prototipamos las interacciones clave para poder probarlas desde el inicio.',
     },
   },
   {
-    // Sebastian Schuster · https://unsplash.com/photos/2W3LGMboVB8
     principle: 'Build',
-    image: '/approach/platform.webp',
-    surface: '#e4e8dc',
+    surface: '#e9e7e8',
     description: {
       en: 'We turn the prototype into a working site, build reusable components, and test it across devices.',
       es: 'Convertimos el prototipo en un sitio funcional, creamos componentes reutilizables y lo probamos en distintos dispositivos.',
     },
   },
   {
-    // Brecht Corbeel · https://unsplash.com/photos/TW4wb3VIXTk
     principle: 'Improve',
-    image: '/approach/motion.webp',
-    surface: '#ede1ea',
+    surface: '#f0e3e9',
     description: {
       en: 'After launch, we look at how people use the site and prioritize changes that make it easier to use.',
       es: 'Después del lanzamiento, revisamos cómo se usa el sitio y priorizamos los cambios que facilitan su uso.',
     },
   },
-];
+] as const;
+
+export type ApproachPrinciple = (typeof approachCards)[number]['principle'];
 
 export const landingCopy = {
   en: {
@@ -63,6 +61,11 @@ export const landingCopy = {
       description:
         'We join your team when the work has to land. Bring us in for rebrands, campaigns and product launches where the details matter.',
     },
+    contactIntro: 'Let’s talk\nabout your\nproject.',
+    contact: {
+      title: 'Build your next project with us',
+      action: 'Start a conversation',
+    },
   },
   es: {
     title: 'Importa | Desarrollo web creativo para agencias',
@@ -80,6 +83,11 @@ export const landingCopy = {
       title: 'Un equipo creativo con el que puedes contar.',
       description:
         'Nos sumamos a tu equipo en proyectos donde cada detalle cuenta, desde renovaciones de marca y campañas hasta lanzamientos de producto.',
+    },
+    contactIntro: 'Hablemos\nsobre tu\nproyecto.',
+    contact: {
+      title: 'Construye tu próximo proyecto con nosotros',
+      action: 'Hablemos',
     },
   },
 };

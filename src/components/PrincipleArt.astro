@@ -1,0 +1,239 @@
+---
+import type { ApproachPrinciple } from '../content/landing';
+
+interface Props {
+  principle: ApproachPrinciple;
+}
+
+const { principle } = Astro.props;
+const improvementCurve = 'M113 204c28 0 42-36 75-36s35 12 54-20 34-31 65-49';
+---
+
+<svg class="principle-art" viewBox="0 0 420 310" aria-hidden="true" focusable="false">
+  {principle === 'Understand' && (
+    <>
+      <path class="guide" d="M77 149h266M210 58v194" />
+      <circle cx="126" cy="149" r="44" class="pink-pale" />
+      <circle cx="182" cy="149" r="44" class="pink-light" />
+      <circle cx="238" cy="149" r="44" class="pink-mid" />
+      <circle cx="294" cy="149" r="44" class="pink-pale" />
+      <g class="search-lens">
+        <g class="lens-sweep">
+          <path d="m254 190 44 44" class="ink" stroke-width="11" stroke-linecap="round" />
+          <circle cx="213" cy="149" r="58" class="pink-pale ink" stroke-width="3" />
+          <circle cx="213" cy="149" r="46" class="pink-light" />
+          <path d="M176 149h74m-37-37v74" class="guide" />
+          <circle cx="213" cy="149" r="13" class="pink-accent" />
+          <circle cx="213" cy="149" r="24" class="pink-outline" />
+        </g>
+      </g>
+    </>
+  )}
+
+  {principle === 'Design' && (
+    <>
+      <path class="guide" d="M71 155h278M210 48v214" />
+      <rect x="92" y="75" width="236" height="160" rx="13" class="paper ink" stroke-width="2.5" />
+      <path d="M92 106h236m-134 0v129" class="ink" opacity=".27" />
+      <circle cx="109" cy="91" r="3" class="pink-accent" />
+      <circle cx="120" cy="91" r="3" class="pink-mid" />
+      <circle cx="131" cy="91" r="3" class="pink-light" />
+      <g class="design-copy" stroke-linecap="round">
+        <path d="M112 149h62" class="pink-outline" stroke-width="6" />
+        <path d="M112 168h48m-48 15h56m-56 15h28" class="ink" stroke-width="3" opacity=".32" />
+      </g>
+      <g class="design-shape">
+        <g class="design-resize">
+          <circle cx="263" cy="169" r="45" class="pink-light" />
+          <circle cx="278" cy="157" r="27" class="pink-mid" />
+          <path d="M219 169h88m-44-44v88" class="guide" />
+          <rect x="217" y="123" width="92" height="92" class="pink-outline" />
+          <path d="M213 119h8v8h-8zM305 119h8v8h-8zM213 211h8v8h-8zM305 211h8v8h-8z" class="pink-accent" />
+        </g>
+      </g>
+    </>
+  )}
+
+  {principle === 'Build' && (
+    <>
+      <path d="M88 155h244M210 37v236" class="guide" />
+      <rect x="115" y="60" width="190" height="190" rx="19" class="guide" />
+      <g class="build-piece" style="--piece-x: -37px; --piece-y: -27px">
+        <g class="build-shift">
+          <rect x="122" y="67" width="84" height="84" rx="13" class="pink-pale ink" />
+          <path d="M206 151h-43a43 43 0 0 1 43-43z" class="pink-mid" />
+          <circle cx="141" cy="86" r="4" class="pink-accent" />
+        </g>
+      </g>
+      <g class="build-piece" style="--piece-x: 37px; --piece-y: -27px">
+        <g class="build-shift">
+          <rect x="214" y="67" width="84" height="84" rx="13" class="pink-light ink" />
+          <path d="M214 151v-43a43 43 0 0 1 43 43z" class="pink-mid" />
+          <circle cx="279" cy="86" r="4" class="pink-accent" />
+        </g>
+      </g>
+      <g class="build-piece" style="--piece-x: -37px; --piece-y: 27px">
+        <g class="build-shift">
+          <rect x="122" y="159" width="84" height="84" rx="13" class="pink-light ink" />
+          <path d="M206 159v43a43 43 0 0 1-43-43z" class="pink-mid" />
+          <circle cx="141" cy="224" r="4" class="pink-accent" />
+        </g>
+      </g>
+      <g class="build-piece" style="--piece-x: 37px; --piece-y: 27px">
+        <g class="build-shift">
+          <rect x="214" y="159" width="84" height="84" rx="13" class="pink-pale ink" />
+          <path d="M214 159h43a43 43 0 0 1-43 43z" class="pink-mid" />
+          <circle cx="279" cy="224" r="4" class="pink-accent" />
+        </g>
+      </g>
+    </>
+  )}
+
+  {principle === 'Improve' && (
+    <>
+      <path d="M95 74v157h237m-237-49h237m-237-49h237m-237-49h237" class="guide" />
+      <circle cx="113" cy="204" r="22" class="pink-pale" />
+      <circle cx="188" cy="168" r="31" class="pink-light" />
+      <circle cx="242" cy="148" r="36" class="pink-light" />
+      <g class="improve-target">
+        <circle cx="307" cy="99" r="50" class="pink-light" />
+        <circle cx="307" cy="99" r="34" class="pink-outline" opacity=".55" />
+        <circle cx="307" cy="99" r="9" class="pink-accent" />
+      </g>
+      <path d={improvementCurve} class="pink-outline" opacity=".22" stroke-width="4" stroke-linecap="round" />
+      <path d={improvementCurve} pathLength="1" class="improve-line pink-outline" stroke-width="4" stroke-linecap="round" />
+      <path d={improvementCurve} pathLength="1" class="improve-sweep" stroke-width="6" stroke-linecap="round" />
+      <circle cx="113" cy="204" r="5" class="pink-accent" />
+    </>
+  )}
+</svg>
+
+<style>
+  .principle-art {
+    --remaining: calc(1 - var(--art-progress, 1));
+    position: relative;
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+  }
+
+  .paper { fill: #f9f6f7; }
+  .pink-pale { fill: #ffe0ea; }
+  .pink-light { fill: #ffc8d9; }
+  .pink-mid { fill: #ffabc6; }
+  .pink-accent { fill: #f33277; }
+  .ink { stroke: #292929; }
+
+  path.ink,
+  .pink-outline,
+  .guide {
+    fill: none;
+  }
+
+  .pink-outline { stroke: #f33277; }
+
+  .guide {
+    stroke: #292929;
+    stroke-dasharray: 3 5;
+    opacity: 0.3;
+  }
+
+  .search-lens,
+  .design-shape,
+  .improve-target {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  .search-lens {
+    transform: translate(calc(-55px * var(--remaining)), calc(18px * var(--remaining)))
+      rotate(calc(-14deg * var(--remaining))) scale(calc(1 - 0.16 * var(--remaining)));
+  }
+
+  .design-copy {
+    transform: translateX(calc(-29px * var(--remaining)));
+    opacity: calc(1 - 0.5 * var(--remaining));
+  }
+
+  .design-shape {
+    transform: translate(calc(33px * var(--remaining)), calc(-20px * var(--remaining)))
+      rotate(calc(19deg * var(--remaining))) scale(calc(1 - 0.19 * var(--remaining)));
+  }
+
+  .build-piece {
+    transform: translate(calc(var(--piece-x) * var(--remaining)), calc(var(--piece-y) * var(--remaining)));
+  }
+
+  .improve-target {
+    transform: scale(calc(1 - 0.36 * var(--remaining)));
+    opacity: calc(1 - 0.65 * var(--remaining));
+  }
+
+  .improve-line {
+    stroke-dasharray: 1;
+    stroke-dashoffset: var(--remaining);
+  }
+
+  .improve-sweep {
+    fill: none;
+    stroke: #a9184d;
+    stroke-dasharray: 0.16 1.2;
+    opacity: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .lens-sweep,
+    .design-resize {
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    .lens-sweep {
+      animation: lens-search 4.4s ease-in-out infinite;
+    }
+
+    .design-resize {
+      animation: resize-selection 4.3s ease-in-out infinite;
+    }
+
+    .build-shift {
+      animation: fit-piece 3.8s ease-in-out infinite;
+    }
+
+    .build-piece:nth-of-type(even) .build-shift {
+      animation-delay: 0.24s;
+    }
+
+    .improve-sweep {
+      animation: follow-curve 3.6s linear infinite;
+    }
+
+    .lens-sweep,
+    .design-resize,
+    .build-shift,
+    .improve-sweep {
+      animation-play-state: var(--art-idle, running);
+    }
+  }
+
+  @keyframes lens-search {
+    27% { transform: translate(-24px, 5px) rotate(-5deg); }
+    66% { transform: translate(22px, -7px) rotate(4deg); }
+  }
+
+  @keyframes resize-selection {
+    28% { transform: translate(-4px, 2px) scale(0.83, 1.12); }
+    66% { transform: translate(4px, -3px) scale(1.13, 0.88); }
+  }
+
+  @keyframes fit-piece {
+    42% { transform: translate(calc(var(--piece-x) * 0.36), calc(var(--piece-y) * 0.36)); }
+    82%, 100% { transform: translate(0, 0); }
+  }
+
+  @keyframes follow-curve {
+    0% { stroke-dashoffset: 0.16; opacity: 0; }
+    10%, 84% { opacity: 1; }
+    100% { stroke-dashoffset: -1; opacity: 0; }
+  }
+</style>

@@ -6,9 +6,11 @@ interface Props {
 	lang: 'en' | 'es';
 	title: string;
 	description: string;
+	localizedPaths?: Record<Props['lang'], string>;
 }
 
-const { lang, title, description } = Astro.props;
+const { lang, title, description, localizedPaths } = Astro.props;
+const site = Astro.site;
 ---
 
 <!doctype html>
@@ -16,8 +18,39 @@ const { lang, title, description } = Astro.props;
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width" />
+		<style is:inline>
+			@media (hover: hover) and (pointer: fine) and (forced-colors: none) {
+				html[data-overlay-scrollbar] {
+					scrollbar-width: none;
+				}
+
+				html[data-overlay-scrollbar="pending"] {
+					overflow-y: hidden;
+				}
+			}
+		</style>
+		<script is:inline>
+			if (CSS.supports('scrollbar-width', 'none')) {
+				const root = document.documentElement;
+				root.setAttribute('data-overlay-scrollbar', 'pending');
+
+				document.addEventListener('DOMContentLoaded', () => {
+					if (root.getAttribute('data-overlay-scrollbar') === 'pending') {
+						root.removeAttribute('data-overlay-scrollbar');
+					}
+				}, { once: true });
+			}
+		</script>
 		<meta name="generator" content={Astro.generator} />
 		<meta name="description" content={description} />
+		{site && localizedPaths && (
+			<>
+				<link rel="canonical" href={new URL(localizedPaths[lang], site).href} />
+				{Object.entries(localizedPaths).map(([language, path]) => (
+					<link rel="alternate" hreflang={language} href={new URL(path, site).href} />
+				))}
+			</>
+		)}
 		<link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png" />
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 		<link rel="shortcut icon" href="/favicon.ico" />

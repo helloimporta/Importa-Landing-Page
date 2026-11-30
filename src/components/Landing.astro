@@ -1,9 +1,13 @@
 ---
 import { getRelativeLocaleUrl } from 'astro:i18n';
-import { landingCopy, locales, type Locale } from '../content/landing';
+import { landingCopy, type Locale } from '../content/landing';
 import Layout from '../layouts/Layout.astro';
 import ApproachSection from './ApproachSection.astro';
+import ContactIntro from './ContactIntro.astro';
+import ContactSection from './ContactSection.astro';
 import HeroPattern from './HeroPattern.astro';
+import LanguageSwitcher from './LanguageSwitcher.astro';
+import SiteFooter from './SiteFooter.astro';
 
 interface Props {
   locale: Locale;
@@ -11,7 +15,6 @@ interface Props {
 
 const { locale } = Astro.props;
 const copy = landingCopy[locale];
-const languageNames = { en: 'English', es: 'Español' };
 ---
 
 <Layout lang={locale} title={copy.title} description={copy.hero.description}>
@@ -34,20 +37,7 @@ const languageNames = { en: 'English', es: 'Español' };
       >
         {copy.hero.action}
       </a>
-      <nav aria-label={copy.language} class="flex rounded-md bg-white/60 p-0.5">
-        {locales.map((language) => (
-          <a
-            class="grid min-h-8 min-w-8 place-items-center rounded px-1.5 text-[#505050] hover:bg-white aria-[current=page]:bg-white aria-[current=page]:text-[#262626]"
-            href={getRelativeLocaleUrl(language)}
-            hreflang={language}
-            lang={language}
-            aria-label={languageNames[language]}
-            aria-current={locale === language ? 'page' : undefined}
-          >
-            {language}
-          </a>
-        ))}
-      </nav>
+      <LanguageSwitcher {locale} />
     </div>
   </header>
 
@@ -87,7 +77,10 @@ const languageNames = { en: 'English', es: 'Español' };
         </section>
       </div>
     </ApproachSection>
+    <ContactIntro title={copy.contactIntro} />
+    <ContactSection {...copy.contact} />
   </main>
+  <SiteFooter {locale} />
 </Layout>
 
 <style>

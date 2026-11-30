@@ -1,5 +1,5 @@
-<canvas class="pattern pointer-events-none absolute inset-0 size-full" data-hero-pattern aria-hidden="true"></canvas>
-<span class="pointer-events-none absolute top-0 left-0 z-10 size-2.5 -translate-1/2 rounded-full bg-[#f32a77]" data-hero-cursor aria-hidden="true" hidden></span>
+<canvas class="pattern pointer-events-none absolute inset-0 size-full" data-cross-pattern aria-hidden="true"></canvas>
+<span class="pointer-events-none absolute top-0 left-0 z-10 size-2.5 -translate-1/2 rounded-full bg-[#f32a77]" data-cross-cursor aria-hidden="true" hidden></span>
 
 <style>
   .pattern:not([data-ready]) {
@@ -20,13 +20,13 @@
   type Point = { x: number; y: number };
   type Mark = { opacity: number; expires: number; painted: number };
   type Trace = Point & { expires: number };
+  type TitleEffect = { heading: HTMLElement; tint: HTMLElement };
 
   function drawPattern(
     canvas: HTMLCanvasElement,
     context: CanvasRenderingContext2D,
     cursor: HTMLElement,
-    heading: HTMLElement,
-    titleTint: HTMLElement,
+    titleEffect?: TitleEffect,
   ) {
     let columns = 0;
     let rows = 0;
@@ -130,9 +130,11 @@
         }
       }
 
-      const last = trace.at(-1);
-      if (!last || Math.hypot(x - last.x, y - last.y) >= brushRadius * 0.36) {
-        trace.push({ x, y, expires: now + trailDuration });
+      if (titleEffect) {
+        const last = trace.at(-1);
+        if (!last || Math.hypot(x - last.x, y - last.y) >= brushRadius * 0.36) {
+          trace.push({ x, y, expires: now + trailDuration });
+        }
       }
     }
 
@@ -143,8 +145,9 @@
     }
 
     function clearTitle() {
-      if (titleTint.hidden) return;
-      titleTint.hidden = true;
+      if (!titleEffect || titleEffect.tint.hidden) return;
+      const { heading, tint } = titleEffect;
+      tint.hidden = true;
       heading.removeAttribute('data-warping');
       heading.style.removeProperty('--title-trail');
       heading.style.removeProperty('--title-cutout');
@@ -202,6 +205,8 @@
     }
 
     function drawTitle(bounds: DOMRect, now: number) {
+      if (!titleEffect) return;
+      const { heading, tint } = titleEffect;
       while (trace.length > 0 && trace[0].expires <= now) trace.shift();
       if (!trace.length) {
         clearTitle();
@@ -230,7 +235,7 @@
       heading.style.setProperty('--title-trail', masks.join(','));
       heading.style.setProperty('--title-cutout', `subtract${',add'.repeat(masks.length)}`);
       heading.setAttribute('data-warping', '');
-      titleTint.hidden = false;
+      tint.hidden = false;
     }
 
     function move(event: PointerEvent) {
@@ -255,7 +260,7 @@
           waveTime = time;
           drawWave();
         }
-        if (!pointer && !follower && trail.size === 0 && titleTint.hidden) return;
+        if (!pointer && !follower && trail.size === 0 && trace.length === 0) return;
 
         const now = performance.now();
         const bounds = canvas.getBoundingClientRect();
@@ -301,12 +306,14 @@
     });
   }
 
-  const canvas = document.querySelector<HTMLCanvasElement>('[data-hero-pattern]');
-  const context = canvas?.getContext('2d');
-  const cursor = document.querySelector<HTMLElement>('[data-hero-cursor]');
-  const heading = document.querySelector<HTMLElement>('#hero-title');
-  const titleTint = heading?.querySelector<HTMLElement>('[data-hero-title-tint]');
-  if (canvas && context && cursor && heading && titleTint) {
-    drawPattern(canvas, context, cursor, heading, titleTint);
-  }
+  document.querySelectorAll<HTMLCanvasElement>('[data-cross-pattern]').forEach((canvas) => {
+    const surface = canvas.parentElement;
+    const cursor = surface?.querySelector<HTMLElement>('[data-cross-cursor]');
+    const context = canvas.getContext('2d');
+    if (!cursor || !context) return;
+
+    const heading = surface?.querySelector<HTMLElement>('#hero-title');
+    const tint = heading?.querySelector<HTMLElement>('[data-hero-title-tint]');
+    drawPattern(canvas, context, cursor, heading && tint ? { heading, tint } : undefined);
+  });
 </script>

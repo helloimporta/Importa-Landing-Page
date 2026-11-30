@@ -1,0 +1,30 @@
+---
+interface Props {
+  title: string;
+}
+
+const { title } = Astro.props;
+---
+
+<section id="contact" class="contact-intro" aria-labelledby="contact-intro-title">
+  <h2 id="contact-intro-title" class="font-hero font-medium">{title}</h2>
+</section>
+
+<style>
+  .contact-intro {
+    display: grid;
+    min-block-size: 100dvh;
+    place-items: center;
+    padding: clamp(4.5rem, 10svh, 7rem) 1.25rem;
+    background: var(--page-background);
+    color: #292929;
+    text-align: center;
+  }
+
+  h2 {
+    font-size: clamp(2rem, 7.75vw + 0.875rem, 9rem);
+    line-height: 0.82;
+    letter-spacing: -0.064em;
+    white-space: pre-line;
+  }
+</style>

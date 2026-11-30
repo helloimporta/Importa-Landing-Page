@@ -18,10 +18,6 @@ const { label } = Astro.props;
 </div>
 
 <style>
-  :global(html[data-overlay-scrollbar]) {
-    scrollbar-width: none;
-  }
-
   .page-scrollbar {
     position: fixed;
     z-index: 30;
@@ -90,7 +86,12 @@ const { label } = Astro.props;
     }
 
     function updateSize() {
-      root.toggleAttribute('data-overlay-scrollbar', desktop.matches);
+      if (desktop.matches) {
+        root.setAttribute('data-overlay-scrollbar', 'ready');
+      } else {
+        root.removeAttribute('data-overlay-scrollbar');
+      }
+
       const { clientHeight, scrollHeight } = root;
       scrollRange = scrollHeight - clientHeight;
       track.hidden = !desktop.matches || scrollRange <= 0;

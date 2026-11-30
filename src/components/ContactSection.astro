@@ -1,0 +1,278 @@
+---
+import HeroPattern from './HeroPattern.astro';
+
+interface Props {
+  title: string;
+  action: string;
+}
+
+const { title, action } = Astro.props;
+
+// Each number is the height of a stack, from the back row to the front.
+const stacks = [
+  [1, 1, 2, 3, 4, 4, 3],
+  [1, 2, 3, 3, 3, 2, 1],
+  [1, 1, 2, 2, 2],
+];
+const blocks = stacks.flatMap((row, depth) => row.flatMap((height, column) =>
+  Array.from({ length: height }, (_, level) => ({
+    x: (column - depth) / 2,
+    y: (column + depth) / 4 - level / 2,
+    depth: column + depth,
+    level,
+    delay: 75 * column + 46 * depth + 330 * level,
+    dark: (column === 2 || column === 5) && level === height - 1,
+  })),
+));
+
+// Draw the back stacks first so the nearer faces overlap them.
+blocks.sort((a, b) => a.depth - b.depth || a.level - b.level);
+const left = Math.min(...blocks.map(({ x }) => x));
+const top = Math.min(...blocks.map(({ y }) => y));
+const width = Math.max(...blocks.map(({ x }) => x)) - left + 1;
+const height = Math.max(...blocks.map(({ y }) => y)) - top + 1;
+---
+
+<section id="contact-cta" class="contact relative isolate overflow-hidden" aria-labelledby="contact-title">
+  <HeroPattern />
+  <div class="construction" data-construction aria-hidden="true">
+    <div class="construction-stage" style={{ '--stage-width': width, '--stage-height': height }}>
+      {blocks.map((block) => (
+        <div class="block" style={{
+          '--x': block.x - left,
+          '--y': block.y - top,
+          '--delay': `${block.delay}ms`,
+        }}>
+          <span class:list={['block-faces', { dark: block.dark, light: block.level % 2 === 0 && !block.dark }]}>
+            <span class="block-top"></span>
+            <span class="block-left"></span>
+            <span class="block-right"></span>
+          </span>
+        </div>
+      ))}
+    </div>
+  </div>
+  <div class="contact-copy relative">
+    <h2 id="contact-title" class="contact-title font-hero font-medium text-balance">{title}</h2>
+    <a class="contact-action font-mono focus-visible:outline-[#292929]" href="#">{action}</a>
+  </div>
+</section>
+
+<style>
+  .contact {
+    --contact-gutter: clamp(0.75rem, 2vw, 1.5rem);
+    --footer-gap: clamp(0.5rem, 1vw, 0.875rem);
+    --footer-height: 5.5rem;
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: clamp(0.75rem, 3dvh, 2.25rem);
+    block-size: calc(100dvh - var(--footer-height) - var(--contact-gutter) - var(--footer-gap));
+    min-block-size: min-content;
+    margin: 0 var(--contact-gutter) var(--footer-gap);
+    padding: clamp(1rem, min(3.5vw, 5dvh), 4rem) clamp(1.25rem, 4vw, 4.75rem);
+    border-radius: clamp(1rem, 2vw, 1.5rem);
+    background: radial-gradient(ellipse at 50% 42%, #eee 20%, #e2e2e2 100%);
+    box-shadow: 0 2px 3px #2929290a, 0 8px 20px #2929290f;
+    color: #292929;
+  }
+
+  .construction {
+    container-type: size;
+    display: grid;
+    align-items: center;
+    justify-items: end;
+    justify-self: end;
+    inline-size: min(100%, 48rem);
+    pointer-events: none;
+  }
+
+  .construction-stage {
+    --stage-depth: calc(var(--stage-height) + 0.48);
+    --block-size: min(calc(100cqi / var(--stage-width)), calc(100cqb / var(--stage-depth)), clamp(5rem, 9vw, 9rem));
+    position: relative;
+    inline-size: calc(var(--block-size) * var(--stage-width));
+    block-size: calc(var(--block-size) * var(--stage-depth));
+    filter: drop-shadow(0 0.6rem 0.5rem #29292920);
+  }
+
+  .block {
+    position: absolute;
+    inset-inline-start: calc(var(--x) * var(--block-size));
+    inset-block-start: calc((var(--y) + 0.48) * var(--block-size));
+    inline-size: var(--block-size);
+    aspect-ratio: 1;
+  }
+
+  .block-faces {
+    --top-face: #dddde1;
+    --left-face: #c2c2c9;
+    --right-face: #a5a5af;
+    position: absolute;
+    inset: 0;
+    scale: 0.985;
+  }
+
+  .block-faces.light {
+    --top-face: #f8f8f9;
+    --left-face: #dcdce0;
+    --right-face: #bdbdc5;
+  }
+
+  .block-faces.dark {
+    --top-face: #c1c1c9;
+    --left-face: #9f9faa;
+    --right-face: #7c7c88;
+  }
+
+  .block-faces > span {
+    position: absolute;
+    inset: 0;
+  }
+
+  .block-top {
+    z-index: 1;
+    background: var(--top-face);
+    clip-path: polygon(50% 0, 100% 25%, 50% 51%, 0 25%);
+  }
+
+  .block-left {
+    background: var(--left-face);
+    clip-path: polygon(0 25%, 51% 50%, 51% 99.5%, 50% 100%, 0 75%);
+  }
+
+  .block-right {
+    background: var(--right-face);
+    clip-path: polygon(50% 50%, 100% 25%, 100% 75%, 50% 100%);
+  }
+
+  .contact-copy {
+    display: flex;
+    align-items: end;
+    gap: clamp(1.5rem, 4vw, 4.75rem);
+  }
+
+  .contact-title {
+    max-inline-size: 6.1em;
+    font-size: clamp(2.7rem, min(7.35vw, 15dvh), 8.5rem);
+    line-height: 0.86;
+    letter-spacing: -0.064em;
+  }
+
+  .contact-title:lang(es) {
+    max-inline-size: 8em;
+  }
+
+  .contact-action {
+    display: inline-grid;
+    flex: none;
+    min-block-size: 3rem;
+    place-items: center;
+    padding-inline: clamp(1.25rem, 2.6vw, 2.75rem);
+    border: 1px solid #292929;
+    border-radius: 999px;
+    background: #292929;
+    color: #fff;
+    font-size: clamp(0.6875rem, 1vw, 0.875rem);
+    font-weight: 600;
+    text-transform: uppercase;
+  }
+
+  .contact-action:hover {
+    background: #fafafa;
+    color: #292929;
+  }
+
+  @media (max-width: 43rem) {
+    .contact-copy {
+      flex-direction: column;
+      align-items: start;
+    }
+  }
+
+  @media (max-height: 34rem) {
+    .contact-copy {
+      gap: clamp(0.75rem, 3dvh, 1.5rem);
+    }
+
+    .contact-title {
+      font-size: clamp(2rem, min(8vw, 10dvh), 5rem);
+    }
+  }
+
+  @media (min-width: 32rem) and (max-height: 34rem) {
+    .contact {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: minmax(0, 1fr);
+      padding-block-start: 3.75rem;
+    }
+
+    .construction {
+      grid-area: 1 / 2;
+    }
+
+    .contact-copy {
+      grid-area: 1 / 1;
+      flex-direction: column;
+      align-self: center;
+      align-items: start;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .contact-action {
+      transition: color 150ms ease, background-color 150ms ease;
+    }
+
+    [data-build-state='waiting'] .block {
+      opacity: 0;
+    }
+
+    [data-build-state='building'] .block {
+      animation: place-block 490ms var(--delay) cubic-bezier(0.52, 0, 0.85, 0.55) both;
+    }
+  }
+
+  @keyframes place-block {
+    from {
+      opacity: 0;
+      translate: 0 -44%;
+    }
+
+    24% {
+      opacity: 1;
+    }
+
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+</style>
+
+<script>
+  const contact = document.querySelector<HTMLElement>('#contact-cta');
+  const footer = document.querySelector<HTMLElement>('[data-site-footer]');
+  const construction = contact?.querySelector<HTMLElement>('[data-construction]');
+
+  if (contact && footer) {
+    const reserveFooterSpace = () => {
+      contact.style.setProperty('--footer-height', `${footer.getBoundingClientRect().height}px`);
+    };
+
+    reserveFooterSpace();
+    new ResizeObserver(reserveFooterSpace).observe(footer);
+  }
+
+  if (construction && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+    const visibility = 0.3;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.intersectionRatio < visibility) return;
+
+      construction.dataset.buildState = 'building';
+      observer.disconnect();
+    }, { threshold: visibility });
+
+    construction.dataset.buildState = 'waiting';
+    observer.observe(construction);
+  }
+</script>
