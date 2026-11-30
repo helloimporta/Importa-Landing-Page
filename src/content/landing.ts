@@ -1,5 +1,6 @@
-export const locales = ['en', 'es'] as const;
-export type Locale = (typeof locales)[number];
+import type { Locale } from '../i18n';
+
+export { locales, type Locale } from '../i18n';
 
 export const contactEmail: Record<Locale, string> = {
   en: 'hello@importa.pro',

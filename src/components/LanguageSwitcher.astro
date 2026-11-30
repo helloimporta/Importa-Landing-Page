@@ -1,6 +1,7 @@
 ---
 import { getRelativeLocaleUrl } from 'astro:i18n';
-import { landingCopy, locales, type Locale } from '../content/landing';
+import { landingCopy } from '../content/landing';
+import { locales, type Locale } from '../i18n';
 
 interface Props {
   locale: Locale;
@@ -11,7 +12,7 @@ const { locale, paths } = Astro.props;
 const languageNames = { en: 'English', es: 'Español' };
 ---
 
-<nav aria-label={landingCopy[locale].language} class="flex rounded-md bg-white/60 p-0.5 font-mono text-[0.6875rem] font-semibold uppercase sm:text-xs">
+<nav data-language-switcher aria-label={landingCopy[locale].language} class="flex rounded-md bg-white/60 p-0.5 font-mono text-[0.6875rem] font-semibold uppercase sm:text-xs">
   {locales.map((language) => (
     <a
       class="grid min-h-8 min-w-8 place-items-center rounded px-1.5 text-[#505050] hover:bg-white aria-[current=page]:bg-white aria-[current=page]:text-[#262626]"
@@ -25,3 +26,17 @@ const languageNames = { en: 'English', es: 'Español' };
     </a>
   ))}
 </nav>
+
+<script>
+  import { localePreferenceKey } from '../i18n';
+
+  document.querySelectorAll<HTMLAnchorElement>('[data-language-switcher] a[hreflang]').forEach((link) => {
+    link.addEventListener('click', () => {
+      try {
+        localStorage.setItem(localePreferenceKey, link.hreflang);
+      } catch {
+        // The link still works when storage is unavailable.
+      }
+    });
+  });
+</script>

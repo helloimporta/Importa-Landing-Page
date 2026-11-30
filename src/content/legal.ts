@@ -78,7 +78,7 @@ export const legalCopy: Record<Locale, {
           {
             id: 'cookies',
             title: 'Cookies and browser storage',
-            text: 'You can manage cookies and clear stored data in your browser settings. If we add tools that use cookies or similar technologies, we’ll describe what they do and how you can manage your choices.',
+            text: 'When you choose a language, we save that preference in your browser so we can use it the next time you visit the home page. You can clear the saved preference in your browser settings.',
           },
           {
             id: 'rights',
@@ -150,7 +150,7 @@ export const legalCopy: Record<Locale, {
           {
             id: 'cookies',
             title: 'Cookies y almacenamiento del navegador',
-            text: 'Puedes gestionar las cookies y borrar los datos guardados desde la configuración de tu navegador. Si incorporamos herramientas que usen cookies o tecnologías similares, explicaremos para qué sirven y cómo gestionar tus preferencias.',
+            text: 'Cuando eliges un idioma, guardamos esa preferencia en tu navegador para usarla la próxima vez que visites la portada. Puedes borrar la preferencia guardada en la configuración de tu navegador.',
           },
           {
             id: 'rights',

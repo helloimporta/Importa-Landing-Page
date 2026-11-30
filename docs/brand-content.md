@@ -41,10 +41,10 @@ Presenta el propósito, la utilidad, la simplicidad, la confiabilidad, la facili
 
 | Rutas | Intención de búsqueda | Término principal | Términos secundarios | Acción |
 | --- | --- | --- | --- | --- |
-| `/` | Evaluar una consultora tecnológica para resolver una necesidad operativa | Technology consulting | Custom software development, software engineering, business process automation, AI consulting, AI integration, systems integration | Let’s talk |
+| `/en/` | Evaluar una consultora tecnológica para resolver una necesidad operativa | Technology consulting | Custom software development, software engineering, business process automation, AI consulting, AI integration, systems integration | Let’s talk |
 | `/es/` | Evaluar una consultora tecnológica para mejorar procesos o sistemas | Consultoría tecnológica | Desarrollo de software a medida, ingeniería de software, automatización de procesos, consultoría e integración de IA, integración de sistemas | Hablemos |
-| `/legal/` y `/es/aviso-legal/` | Consultar información sobre Importa y el uso del sitio web | Importa legal notice / Aviso legal de Importa | Uso y contenidos del sitio en el idioma de cada página | Volver a la portada |
-| `/privacy/` y `/es/privacidad/` | Consultar cómo se trata la información compartida con Importa | Importa privacy policy / Política de privacidad de Importa | Datos de contacto, uso de información, derechos de privacidad en el idioma de cada página | Volver a la portada |
+| `/en/legal/` y `/es/aviso-legal/` | Consultar información sobre Importa y el uso del sitio web | Importa legal notice / Aviso legal de Importa | Uso y contenidos del sitio en el idioma de cada página | Volver a la portada |
+| `/en/privacy/` y `/es/privacidad/` | Consultar cómo se trata la información compartida con Importa | Importa privacy policy / Política de privacidad de Importa | Datos de contacto, uso de información, derechos de privacidad en el idioma de cada página | Volver a la portada |
 
 Las palabras clave de servicio son hipótesis editoriales pendientes de validar con datos de búsqueda. Incluye variantes cuando describan bien la necesidad. Por ejemplo, «IT consulting services», «consultoría informática» o «transformación digital» pueden ser útiles si coinciden con la intención y el contenido de una página.
 

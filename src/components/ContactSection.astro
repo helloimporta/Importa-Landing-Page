@@ -14,35 +14,29 @@ const { title, action, email } = Astro.props;
 <section class="contact relative isolate overflow-hidden" data-contact-cta aria-labelledby="contact-title">
   <HeroPattern />
   <div class="construction" aria-hidden="true">
-    <svg class="assembly" viewBox="0 0 420 216" data-construction focusable="false">
-      <g class="tracks">
-        <path class="input-track" pathLength="1" d="M78 67h32q8 0 14 6l28 29q6 6 14 6h16" />
-        <path class="input-track" pathLength="1" d="M78 149h32q8 0 14-6l28-29q6-6 14-6h16" />
-        <path class="previous-route" d="M234 108h14v38q0 8 8 8h56q8 0 8-8v-38h22" />
-        <path class="detour" pathLength="1" d="M234 108h14v38q0 8 8 8h56q8 0 8-8v-38h22" />
-        <path class="shortcut" pathLength="1" d="M234 108h108" />
-      </g>
-      <g class="part upper-feed">
-        <rect x="28" y="48" width="50" height="38" rx="5" />
-        <path class="detail" d="M40 61h24m-24 10h16" />
-      </g>
-      <g class="part lower-feed">
-        <rect x="28" y="130" width="50" height="38" rx="5" />
-        <circle class="pin" cx="44" cy="149" r="3" />
-        <circle class="pin" cx="57" cy="149" r="3" />
-      </g>
-      <g class="part junction">
-        <rect x="182" y="82" width="52" height="52" rx="5" />
-        <path class="joint" d="M182 109h18v-8h15v8h19" />
-      </g>
-      <g class="part outlet">
-        <rect x="342" y="91" width="48" height="34" rx="17" />
-        <circle class="pin" cx="366" cy="108" r="4" />
-      </g>
-      <g class="signal">
-        <circle cx="366" cy="108" r="7" />
-      </g>
-    </svg>
+    <div class="assembly" data-construction>
+      <div class="board">
+        <div class="slot header-slot">
+          <div class="piece toolbar">
+            <span class="toolbar-dot"></span>
+            <span class="toolbar-dot"></span>
+            <span class="toolbar-dot"></span>
+          </div>
+        </div>
+        <div class="slot">
+          <div class="piece tasks">
+            <span class="task"><span></span></span>
+            <span class="task"><span></span></span>
+            <span class="task"><span></span></span>
+          </div>
+        </div>
+        <div class="slot">
+          <div class="piece completion">
+            <span class="badge"><span class="check"></span></span>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
   <div class="contact-copy relative">
     <h2 id="contact-title" class="contact-title font-hero font-medium text-balance">{title}</h2>
@@ -72,33 +66,147 @@ const { title, action, email } = Astro.props;
   .construction {
     position: relative;
     display: grid;
+    container-type: size;
     justify-items: end;
-    align-items: center;
+    align-items: end;
     min-block-size: 0;
     pointer-events: none;
   }
 
   .assembly {
-    display: block;
-    inline-size: min(100%, 42rem);
-    block-size: 100%;
-    min-block-size: 0;
-    max-block-size: 29rem;
-    stroke: #292929;
-    stroke-width: 1.6;
-    stroke-linecap: round;
-    stroke-linejoin: round;
+    container-type: inline-size;
+    inline-size: min(90%, 38rem, 172cqh);
+    aspect-ratio: 1.85;
+    margin: 0 5% min(1.25rem, 4cqh);
   }
 
-  .tracks, .detail, .joint { fill: none; }
-  .previous-route { stroke: #909090; stroke-dasharray: 1 4; }
-  .detour { opacity: 0; }
-  .part { fill: #fafafa; }
-  .pin { fill: #292929; stroke: none; }
-  .lower-feed { fill: #dedede; }
-  .junction { fill: #292929; }
-  .joint { stroke: #fafafa; }
-  .signal { fill: var(--color-lime); }
+  .board {
+    --seam: clamp(0.5px, 0.23cqw, 1.25px);
+    --radius: 2.5cqw;
+    --depth: 0.85cqw;
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+    grid-template-rows: 9cqw minmax(0, 1fr);
+    gap: 2.2cqw;
+    block-size: 100%;
+    padding: 2.8cqw;
+    border: var(--seam) solid #989895;
+    border-radius: 4cqw;
+    background: #dbdbd6;
+    box-shadow: 0 1.35cqw 0 #a7a7a0, 0 1.55cqw 0 #83837d, 0 3cqw 5cqw #29292922;
+  }
+
+  .slot {
+    display: grid;
+    position: relative;
+  }
+
+  .slot::before {
+    position: absolute;
+    inset: 0;
+    border: var(--seam) dashed #8f8f89;
+    border-radius: var(--radius);
+    content: '';
+  }
+
+  .header-slot {
+    grid-column: 1 / -1;
+  }
+
+  .piece {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-inline-size: 0;
+    min-block-size: 0;
+    border: var(--seam) solid #292929;
+    border-radius: var(--radius);
+    box-shadow: 0 var(--depth) 0 var(--edge), inset 0 1px #ffffff48;
+  }
+
+  .toolbar {
+    --edge: #111;
+    gap: 1.15cqw;
+    padding-inline: 3cqw;
+    background: #292929;
+  }
+
+  .toolbar-dot {
+    inline-size: 1.6cqw;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: #aaa;
+  }
+
+  .tasks {
+    --edge: #a7a7a0;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: space-between;
+    padding: 4.1cqw 4.4cqw;
+    background: #f7f8f2;
+  }
+
+  .task {
+    display: flex;
+    align-items: center;
+    gap: 2.25cqw;
+  }
+
+  .task::before {
+    flex: none;
+    inline-size: 4.5cqw;
+    aspect-ratio: 1;
+    border: var(--seam) solid #94948c;
+    border-radius: 0.8cqw;
+    background: #e5e5dd;
+    content: '';
+  }
+
+  .task > span {
+    inline-size: 64%;
+    block-size: 0.95cqw;
+    border-radius: 999px;
+    background: #999990;
+  }
+
+  .task:nth-child(2) > span { inline-size: 48%; }
+  .task:nth-child(3) > span { inline-size: 56%; }
+
+  .completion {
+    --edge: #7d911e;
+    justify-content: center;
+    background: var(--color-lime);
+  }
+
+  .badge {
+    position: relative;
+    display: grid;
+    inline-size: 15cqw;
+    aspect-ratio: 1;
+    place-items: center;
+    border: var(--seam) solid #292929;
+    border-radius: 50%;
+    background: #292929;
+    color: var(--color-lime);
+  }
+
+  .badge::before {
+    position: absolute;
+    inset: -2.4cqw;
+    border: var(--seam) solid #29292973;
+    border-radius: inherit;
+    content: '';
+  }
+
+  .check {
+    inline-size: 3.1cqw;
+    block-size: 5.7cqw;
+    margin-block-start: -1cqw;
+    border: solid currentColor;
+    border-width: 0 0.8cqw 0.8cqw 0;
+    rotate: 45deg;
+  }
 
   .contact-copy {
     display: flex;
@@ -138,6 +246,10 @@ const { title, action, email } = Astro.props;
   }
 
   @media (max-width: 43rem) {
+    .construction {
+      place-items: center;
+    }
+
     .contact-copy {
       flex-direction: column;
       align-items: start;
@@ -163,6 +275,7 @@ const { title, action, email } = Astro.props;
 
     .construction {
       grid-area: 1 / 2;
+      align-items: center;
     }
 
     .contact-copy {
@@ -178,63 +291,57 @@ const { title, action, email } = Astro.props;
       transition: color 150ms ease, background-color 150ms ease;
     }
 
-    [data-state='waiting'] > * { opacity: 0; }
+    .toolbar { --offset: 0, -7cqw; --delay: 0.24s; }
+    .tasks { --offset: -10cqw, -3cqw; --delay: 0.43s; }
+    .completion { --offset: 6cqw, -7cqw; --delay: 0.68s; }
 
-    .upper-feed { --offset: -14px, -9px; --delay: 0s; }
-    .lower-feed { --offset: -14px, 9px; --delay: 0.12s; }
-    .junction { --offset: 0, -18px; --delay: 0.38s; }
-    .outlet { --offset: 16px, 0; --delay: 0.55s; }
-
-    [data-state='drawing'] .part {
-      animation: seat-piece 0.65s var(--delay) cubic-bezier(0.22, 0.7, 0.2, 1) both;
+    [data-state='waiting'] .piece {
+      opacity: 0;
     }
 
-    [data-state='drawing'] .input-track,
-    [data-state='drawing'] .shortcut,
-    [data-state='drawing'] .detour {
-      stroke-dasharray: 1;
-      animation: join-pieces 0.65s 0.55s ease-in-out both;
+    [data-state='building'] .board {
+      animation: raise-base 0.45s ease-out both;
     }
 
-    [data-state='drawing'] .detour {
-      animation: join-pieces 0.7s 1.05s ease-in-out both, retire-route 0.45s 2.35s both;
+    [data-state='building'] .piece {
+      animation: seat-piece 0.52s var(--delay) cubic-bezier(0.22, 0.8, 0.28, 1) both;
     }
 
-    [data-state='drawing'] .previous-route {
-      animation: reveal-route 0.45s 2.35s both;
+    [data-state='building'] .badge {
+      animation: confirm-build 0.36s 1.03s cubic-bezier(0.2, 0.85, 0.35, 1.25) both;
     }
 
-    [data-state='drawing'] .shortcut { animation-delay: 2s; }
-
-    [data-state='drawing'] .signal {
-      animation: test-connection 1s 2.55s ease-in-out both;
+    [data-state='building'] .badge::before {
+      animation: pulse 3.6s 1.3s ease-out infinite backwards;
+      animation-play-state: paused;
     }
+
+    [data-visible] .badge::before {
+      animation-play-state: running;
+    }
+  }
+
+  @keyframes raise-base {
+    from { opacity: 0.55; transform: translateY(2.5cqw); }
+    to { opacity: 1; transform: translateY(0); }
   }
 
   @keyframes seat-piece {
-    from { opacity: 0; transform: translate(var(--offset)); }
-    to { opacity: 1; transform: translate(0, 0); }
+    0% { opacity: 0; transform: translate(var(--offset)); }
+    26% { opacity: 1; }
+    80% { transform: translateY(0.45cqw); }
+    100% { transform: translateY(0); }
   }
 
-  @keyframes join-pieces {
-    from { stroke-dashoffset: 1; }
-    to { stroke-dashoffset: 0; }
+  @keyframes confirm-build {
+    from { opacity: 0; transform: scale(0.7); }
+    to { opacity: 1; transform: scale(1); }
   }
 
-  @keyframes retire-route {
-    from { opacity: 1; }
-    to { opacity: 0; }
-  }
-
-  @keyframes reveal-route {
-    from { opacity: 0; }
-    to { opacity: 1; }
-  }
-
-  @keyframes test-connection {
-    from { opacity: 0; transform: translateX(-132px); }
-    15% { opacity: 1; }
-    to { opacity: 1; transform: translateX(0); }
+  @keyframes pulse {
+    0% { opacity: 0; transform: scale(0.78); }
+    12% { opacity: 1; }
+    48%, 100% { opacity: 0; transform: scale(1.28); }
   }
 </style>
 
@@ -249,7 +356,7 @@ const { title, action, email } = Astro.props;
   const tail = finale?.querySelector<HTMLElement>('[data-contact-tail]');
   const track = contact?.closest<HTMLElement>('[data-contact-cta-track]');
   const footer = document.querySelector<HTMLElement>('[data-site-footer]');
-  const construction = contact?.querySelector<SVGSVGElement>('[data-construction]');
+  const construction = contact?.querySelector<HTMLElement>('[data-construction]');
 
   if (contact && footer) {
     const reserveFooterSpace = () => {
@@ -300,15 +407,16 @@ const { title, action, email } = Astro.props;
     gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
       construction.dataset.state = 'waiting';
       const observer = new IntersectionObserver(([entry]) => {
-        if (!entry.isIntersecting || entry.intersectionRatio < 0.3) return;
-        construction.dataset.state = 'drawing';
-        observer.disconnect();
+        const visible = entry.isIntersecting && entry.intersectionRatio >= 0.3;
+        construction.toggleAttribute('data-visible', visible);
+        if (visible) construction.dataset.state = 'building';
       }, { threshold: 0.3 });
       observer.observe(construction);
 
       return () => {
         observer.disconnect();
         delete construction.dataset.state;
+        delete construction.dataset.visible;
       };
     });
   }
