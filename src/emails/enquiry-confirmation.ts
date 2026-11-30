@@ -1,6 +1,6 @@
 import { projectEnquiryCopy } from '../content/contact';
 import type { Locale } from '../content/landing';
-import logo from '/logo.jpg?inline';
+import logo from '../../public/logo.jpg?inline';
 
 const logoContentId = 'importa-logo';
 

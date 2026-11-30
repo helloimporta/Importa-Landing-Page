@@ -111,11 +111,19 @@ const privacy = legalCopy[locale].documents.privacy;
         <p id="enquiry-privacy">
           {copy.privacyNotice}{' '}<a href={getRelativeLocaleUrl(locale, privacy.slug)}>{copy.privacyLink}</a>.
         </p>
-        <p class="submission-result" role="status" data-sent={copy.sent} data-invalid={copy.sendInvalid} data-failed={copy.sendFailed}></p>
+        <p class="submission-result" role="status" data-invalid={copy.sendInvalid} data-failed={copy.sendFailed}></p>
       </div>
       <button class="send-button font-mono" type="submit" data-send={copy.send} data-sending={copy.sending} disabled>{copy.send}</button>
     </div>
   </form>
+  <div class="enquiry-confirmation" hidden>
+    <span class="confirmation-mark" aria-hidden="true">✓</span>
+    <div>
+      <h4 class="font-hero font-medium" tabindex="-1" aria-describedby="enquiry-confirmation-message">{copy.sent}</h4>
+      <p id="enquiry-confirmation-message">{copy.receiptBody}</p>
+    </div>
+    <button class="send-another" type="button">{copy.sendAnother}</button>
+  </div>
 </section>
 
 <style>
@@ -152,13 +160,71 @@ const privacy = legalCopy[locale].documents.privacy;
     font-size: 0.8125rem;
   }
 
-  .enquiry-form {
-    display: grid;
+  .enquiry-form,
+  .enquiry-confirmation {
     min-inline-size: 0;
-    gap: clamp(1.25rem, 2.25vw, 1.75rem);
     padding: clamp(1rem, 3.5vw, 3rem);
     border-radius: clamp(1rem, 2vw, 1.5rem);
+  }
+
+  .enquiry-form {
+    display: grid;
+    gap: clamp(1.25rem, 2.25vw, 1.75rem);
     background: #fcfcfc;
+  }
+
+  .enquiry-confirmation {
+    display: grid;
+    min-block-size: 19rem;
+    align-content: center;
+    justify-items: start;
+    gap: 1.25rem;
+    border-block-start: 3px solid #f32a77;
+    background: #292929;
+    color: #fcfcfc;
+  }
+
+  .enquiry-form[hidden],
+  .enquiry-confirmation[hidden] {
+    display: none;
+  }
+
+  .confirmation-mark {
+    display: grid;
+    inline-size: 2rem;
+    block-size: 2rem;
+    place-items: center;
+    border: 1px solid #ff77a0;
+    border-radius: 50%;
+    color: #ff77a0;
+    line-height: 1;
+  }
+
+  .enquiry-confirmation h4 {
+    font-size: clamp(2.125rem, 4vw, 3.5rem);
+    line-height: 1;
+    letter-spacing: -0.05em;
+  }
+
+  .enquiry-confirmation p {
+    max-inline-size: 42ch;
+    margin-block-start: 0.625rem;
+    color: #e9e1e4;
+    line-height: 1.5;
+  }
+
+  .send-another {
+    min-block-size: 2.75rem;
+    padding-inline: 1rem;
+    border: 1px solid #999;
+    border-radius: 999px;
+    cursor: pointer;
+    font-size: 0.875rem;
+  }
+
+  .send-another:hover {
+    background: #fcfcfc;
+    color: #292929;
   }
 
   fieldset {
@@ -292,11 +358,7 @@ const privacy = legalCopy[locale].documents.privacy;
     margin-block-start: 0.5rem;
   }
 
-  .submission-result[data-state='sent'] {
-    color: #246244;
-  }
-
-  .submission-result:is([data-state='failed'], [data-state='invalid']) {
+  .submission-result {
     color: #b42318;
   }
 
@@ -348,6 +410,9 @@ const privacy = legalCopy[locale].documents.privacy;
     const details = form.querySelector<HTMLTextAreaElement>('#enquiry-details')!;
     const send = form.querySelector<HTMLButtonElement>('.send-button')!;
     const result = form.querySelector<HTMLElement>('.submission-result')!;
+    const confirmation = form.parentElement!.querySelector<HTMLElement>('.enquiry-confirmation')!;
+    const confirmationTitle = confirmation.querySelector<HTMLHeadingElement>('h4')!;
+    const sendAnother = confirmation.querySelector<HTMLButtonElement>('.send-another')!;
     let companyDetailsEntered = false;
     let sending = false;
     let lastSubmission: { values: string; id: string } | undefined;
@@ -366,14 +431,15 @@ const privacy = legalCopy[locale].documents.privacy;
       }
     };
 
-    const showResult = (state: 'sent' | 'invalid' | 'failed') => {
-      result.dataset.state = state;
-      result.textContent = result.dataset[state]!;
-    };
+    sendAnother.addEventListener('click', () => {
+      confirmation.hidden = true;
+      form.hidden = false;
+      name.focus();
+    });
 
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
-      if (send.disabled) return;
+      if (form.hidden || send.disabled) return;
 
       const input = new FormData(form);
       const values = JSON.stringify([...input]);
@@ -392,15 +458,17 @@ const privacy = legalCopy[locale].documents.privacy;
       try {
         const { error } = await actions.sendEnquiry(input);
         if (error) {
-          showResult(isInputError(error) ? 'invalid' : 'failed');
+          result.textContent = isInputError(error) ? result.dataset.invalid! : result.dataset.failed!;
           return;
         }
 
         lastSubmission = undefined;
         if (JSON.stringify([...new FormData(form)]) === values) form.reset();
-        showResult('sent');
+        form.hidden = true;
+        confirmation.hidden = false;
+        confirmationTitle.focus();
       } catch {
-        showResult('failed');
+        result.textContent = result.dataset.failed!;
       } finally {
         sending = false;
         send.textContent = send.dataset.send!;
