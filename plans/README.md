@@ -11,6 +11,7 @@ Revalidación con la skill `improve` el 30 de noviembre de 2026 sobre `5442061`.
 | [003](003-estela-del-hero.md) | Puntero más directo y estela legible | P2 | M | — | DONE · `0e2f5ef` |
 | [004](004-apertura-de-selectores.md) | Apertura sutil de los controles del formulario | P2 | S | — | DONE · `ae1dee0` |
 | [005](005-scroll-por-destino.md) | Scroll suave en anclas de exploración y salto accesible inmediato | P3 | S | 002 si se ejecutan ambos | DONE · `5667ac7`, `54e4845` |
+| [006](006-apilado-movil-y-ritmo.md) | Apilado táctil y más tiempo para apreciar el reparto y la cortina | P1 | M | 002 y cortina local | DONE · `8dba15d` |
 
 Ejecuta 001 y 002 primero. El 003 y el 004 se pueden hacer después en cualquier orden. El 005 se verifica tras el 002 para probar el destino `#approach` con la secuencia final. El 001 y el 003 tocan bloques distintos de `Landing.astro`. Cada plan describe su propio alcance, precondiciones y pruebas. Actualiza el estado de su fila al terminar.
 
@@ -53,3 +54,4 @@ Entrega consolidada en `t3/fix-initial-fragment-scroll` (`54e4845`), sobre `81f7
 - 003 · Chromium confirmó la interacción con puntero fino y la trama estática con emulación táctil. El cambio a movimiento reducido limpia la deformación del titular y deja la trama quieta en el hero y el cierre. Las comprobaciones pasaron en ambas rutas.
 - 004 · Los tres popovers se verificaron con una copia temporal de los cambios locales del formulario. Pasaron a 1280 × 800 y 390 × 660, en ambas rutas, con 150 ms de animación normal y sin animación con movimiento reducido. La copia se retiró del worktree al terminar.
 - 005 · El CSS basado en `:target` impedía llegar al fragmento al abrir un enlace directo en Chromium de escritorio. El layout ahora habilita el scroll suave solo durante la activación de enlaces internos marcados. La carga inicial, el historial y el foco siguen a cargo del navegador. Se verificaron primer clic, salto accesible y cargas directas en Chromium, además de los cuatro destinos con movimiento reducido en Firefox.
+- 006 · La rama aislada `t3/restore-mobile-stacked-cards` incorpora la cortina aprobada en `28208ad` y el ajuste en `8dba15d`. Chromium verificó el orden de apilado, el texto dentro del viewport y la cortina reversible en ambas rutas a 1280 × 800, 390 × 660, 320 × 568 y 320 × 512. La lista queda disponible para pantallas bajas, movimiento reducido y cargas sin JavaScript.

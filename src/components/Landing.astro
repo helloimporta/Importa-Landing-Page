@@ -80,8 +80,8 @@ const copy = landingCopy[locale];
         </section>
       </div>
       <StudioSection slot="next" {...copy.studio} />
+      <ContactIntro slot="under-curtain" title={copy.contactIntro} />
     </ApproachSection>
-    <ContactIntro title={copy.contactIntro} />
     <ProjectEnquiry {locale} />
     <ProjectFaq {locale} />
     <ContactSection {...copy.contact} email={contactEmail[locale]} />
