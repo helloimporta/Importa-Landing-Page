@@ -33,7 +33,7 @@
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    html {
+    html:has([data-smooth-scroll-target]:target) {
       scroll-behavior: smooth;
     }
   }

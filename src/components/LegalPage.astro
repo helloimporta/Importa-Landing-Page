@@ -56,7 +56,7 @@ const localizedPaths = {
           <div>
             {sections.map((section) => (
               <section class="document-section" aria-labelledby={section.id}>
-                <h2 id={section.id} class="font-hero font-medium">{section.title}</h2>
+                <h2 id={section.id} data-smooth-scroll-target class="font-hero font-medium">{section.title}</h2>
                 <p>{section.text}</p>
               </section>
             ))}

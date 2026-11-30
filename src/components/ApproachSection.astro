@@ -14,7 +14,7 @@ const { locale, title, description } = Astro.props;
 <div class="approach-sequence" data-approach-sequence style={{ '--card-count': approachCards.length }}>
   <slot name="hero" />
   <!-- The anchor follows the document even while the stage is pinned. -->
-  <div id="approach" aria-hidden="true"></div>
+  <div id="approach" data-smooth-scroll-target aria-hidden="true"></div>
   <section class="approach" data-approach-stage aria-labelledby="approach-title">
     <div class="approach-intro">
       <div data-approach-copy>
