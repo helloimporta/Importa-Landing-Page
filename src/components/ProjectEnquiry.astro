@@ -25,104 +25,105 @@ const privacy = legalCopy[locale].documents.privacy;
     <p class="enquiry-timezone">{copy.timezone}</p>
   </div>
 
-  <form class="enquiry-form" method="post" aria-labelledby="enquiry-title" aria-describedby="enquiry-privacy">
-    <input type="hidden" name="locale" value={locale} />
-    <input type="text" name="contactFax" tabindex="-1" autocomplete="off" hidden />
-    <fieldset>
-      <legend>
-        <span class="group-title"><span class="group-number" aria-hidden="true">1</span>{copy.aboutYou}</span>
-      </legend>
-      <div class="fields fields-pair">
-        <div class="field">
-          <label for="enquiry-name">{copy.name}<span aria-hidden="true"> *</span></label>
-          <input id="enquiry-name" name="name" type="text" autocomplete="name" maxlength="120" required />
+  <div class="enquiry-card">
+    <form class="enquiry-form" method="post" aria-labelledby="enquiry-title" aria-describedby="enquiry-privacy">
+      <input type="hidden" name="locale" value={locale} />
+      <input type="text" name="contactFax" tabindex="-1" autocomplete="off" hidden />
+      <fieldset>
+        <legend>
+          <span class="group-title"><span class="group-number" aria-hidden="true">1</span>{copy.aboutYou}</span>
+        </legend>
+        <div class="fields fields-pair">
+          <div class="field">
+            <label for="enquiry-name">{copy.name}<span aria-hidden="true"> *</span></label>
+            <input id="enquiry-name" name="name" type="text" autocomplete="name" maxlength="120" required />
+          </div>
+          <div class="field">
+            <label for="enquiry-email">{copy.email}<span aria-hidden="true"> *</span></label>
+            <input
+              id="enquiry-email"
+              name="email"
+              type="email"
+              autocomplete="email"
+              maxlength="254"
+              pattern="[^@]+@[^@]+\.[^@]+"
+              aria-describedby="enquiry-email-error"
+              required
+            />
+            <p id="enquiry-email-error" class="field-error" aria-live="polite" data-message={copy.emailInvalid}></p>
+          </div>
         </div>
-        <div class="field">
-          <label for="enquiry-email">{copy.email}<span aria-hidden="true"> *</span></label>
-          <input
-            id="enquiry-email"
-            name="email"
-            type="email"
-            autocomplete="email"
-            maxlength="254"
-            pattern="[^@]+@[^@]+\.[^@]+"
-            aria-describedby="enquiry-email-error"
-            required
+      </fieldset>
+
+      <fieldset id="enquiry-company-step" disabled>
+        <legend>
+          <span class="group-title"><span class="group-number" aria-hidden="true">2</span>{copy.company}</span>
+        </legend>
+        <div class="fields fields-pair" data-step-fields inert>
+          <div class="field">
+            <label for="enquiry-company">{copy.companyName}</label>
+            <input id="enquiry-company" name="company" type="text" autocomplete="organization" maxlength="160" />
+          </div>
+          <div class="field">
+            <label for="enquiry-website">{copy.website}</label>
+            <input
+              id="enquiry-website"
+              name="website"
+              type="url"
+              autocomplete="url"
+              maxlength="2048"
+              pattern="[Hh][Tt][Tt][Pp][Ss]?://[^\s\/][^\s]*"
+              aria-describedby="enquiry-website-error"
+            />
+            <p id="enquiry-website-error" class="field-error" aria-live="polite" data-message={copy.websiteInvalid}></p>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset id="enquiry-project-step" disabled>
+        <legend>
+          <span class="group-title"><span class="group-number" aria-hidden="true">3</span>{copy.project}</span>
+        </legend>
+        <div class="fields fields-timeline" data-step-fields inert>
+          <EnquirySelect
+            name="budget"
+            label={copy.budget}
+            placeholder={copy.budgetPlaceholder}
+            options={copy.budgetOptions}
+            requiredMessage={copy.budgetRequired}
           />
-          <p id="enquiry-email-error" class="field-error" aria-live="polite" data-message={copy.emailInvalid}></p>
+          <EnquiryDate name="start" label={copy.start} {locale} />
+          <EnquiryDate name="launch" label={copy.launch} {locale} />
         </div>
-      </div>
-    </fieldset>
+      </fieldset>
 
-    <fieldset id="enquiry-company-step" disabled>
-      <legend>
-        <span class="group-title"><span class="group-number" aria-hidden="true">2</span>{copy.company}</span>
-      </legend>
-      <div class="fields fields-pair" data-step-fields inert>
-        <div class="field">
-          <label for="enquiry-company">{copy.companyName}</label>
-          <input id="enquiry-company" name="company" type="text" autocomplete="organization" maxlength="160" />
+      <fieldset id="enquiry-details-step" disabled>
+        <legend>
+          <span class="group-title"><span class="group-number" aria-hidden="true">4</span>{copy.more}</span>
+        </legend>
+        <div class="field" data-step-fields inert>
+          <label for="enquiry-details">{copy.details}<span aria-hidden="true"> *</span></label>
+          <textarea id="enquiry-details" name="details" rows="4" maxlength="6000" required>{copy.detailsDefault}</textarea>
         </div>
-        <div class="field">
-          <label for="enquiry-website">{copy.website}</label>
-          <input
-            id="enquiry-website"
-            name="website"
-            type="url"
-            autocomplete="url"
-            maxlength="2048"
-            pattern="[Hh][Tt][Tt][Pp][Ss]?://[^\s\/][^\s]*"
-            aria-describedby="enquiry-website-error"
-          />
-          <p id="enquiry-website-error" class="field-error" aria-live="polite" data-message={copy.websiteInvalid}></p>
+      </fieldset>
+
+      <div class="form-footer">
+        <div>
+          <p id="enquiry-privacy">
+            {copy.privacyNotice}{' '}<a href={getRelativeLocaleUrl(locale, privacy.slug)}>{copy.privacyLink}</a>.
+          </p>
+          <p class="submission-result" role="status" data-invalid={copy.sendInvalid} data-failed={copy.sendFailed}></p>
         </div>
+        <button class="send-button font-mono" type="submit" data-send={copy.send} data-sending={copy.sending} disabled>{copy.send}</button>
       </div>
-    </fieldset>
-
-    <fieldset id="enquiry-project-step" disabled>
-      <legend>
-        <span class="group-title"><span class="group-number" aria-hidden="true">3</span>{copy.project}</span>
-      </legend>
-      <div class="fields fields-timeline" data-step-fields inert>
-        <EnquirySelect
-          name="budget"
-          label={copy.budget}
-          placeholder={copy.budgetPlaceholder}
-          options={copy.budgetOptions}
-          requiredMessage={copy.budgetRequired}
-        />
-        <EnquiryDate name="start" label={copy.start} {locale} />
-        <EnquiryDate name="launch" label={copy.launch} {locale} />
-      </div>
-    </fieldset>
-
-    <fieldset id="enquiry-details-step" disabled>
-      <legend>
-        <span class="group-title"><span class="group-number" aria-hidden="true">4</span>{copy.more}</span>
-      </legend>
-      <div class="field" data-step-fields inert>
-        <label for="enquiry-details">{copy.details}<span aria-hidden="true"> *</span></label>
-        <textarea id="enquiry-details" name="details" rows="4" maxlength="6000" required>{copy.detailsDefault}</textarea>
-      </div>
-    </fieldset>
-
-    <div class="form-footer">
+    </form>
+    <div class="enquiry-confirmation" hidden>
       <div>
-        <p id="enquiry-privacy">
-          {copy.privacyNotice}{' '}<a href={getRelativeLocaleUrl(locale, privacy.slug)}>{copy.privacyLink}</a>.
-        </p>
-        <p class="submission-result" role="status" data-invalid={copy.sendInvalid} data-failed={copy.sendFailed}></p>
+        <h4 class="font-hero font-medium" tabindex="-1" aria-describedby="enquiry-confirmation-message">{copy.sent}</h4>
+        <p id="enquiry-confirmation-message">{copy.sentMessage}</p>
       </div>
-      <button class="send-button font-mono" type="submit" data-send={copy.send} data-sending={copy.sending} disabled>{copy.send}</button>
+      <button class="send-another" type="button">{copy.sendAnother}</button>
     </div>
-  </form>
-  <div class="enquiry-confirmation" hidden>
-    <span class="confirmation-mark" aria-hidden="true">✓</span>
-    <div>
-      <h4 class="font-hero font-medium" tabindex="-1" aria-describedby="enquiry-confirmation-message">{copy.sent}</h4>
-      <p id="enquiry-confirmation-message">{copy.receiptBody}</p>
-    </div>
-    <button class="send-another" type="button">{copy.sendAnother}</button>
   </div>
 </section>
 
@@ -160,44 +161,47 @@ const privacy = legalCopy[locale].documents.privacy;
     font-size: 0.8125rem;
   }
 
-  .enquiry-form,
-  .enquiry-confirmation {
+  .enquiry-card {
+    position: relative;
     min-inline-size: 0;
     padding: clamp(1rem, 3.5vw, 3rem);
     border-radius: clamp(1rem, 2vw, 1.5rem);
+    background: #fcfcfc;
   }
 
   .enquiry-form {
     display: grid;
     gap: clamp(1.25rem, 2.25vw, 1.75rem);
-    background: #fcfcfc;
+  }
+
+  .enquiry-form[inert] {
+    visibility: hidden;
   }
 
   .enquiry-confirmation {
-    display: grid;
-    min-block-size: 19rem;
+    position: absolute;
+    inset: 0;
     align-content: center;
     justify-items: start;
     gap: 1.25rem;
-    border-block-start: 3px solid #f32a77;
-    background: #292929;
-    color: #fcfcfc;
+    padding: inherit;
   }
 
-  .enquiry-form[hidden],
-  .enquiry-confirmation[hidden] {
-    display: none;
-  }
-
-  .confirmation-mark {
+  .enquiry-confirmation:not([hidden]) {
     display: grid;
-    inline-size: 2rem;
-    block-size: 2rem;
-    place-items: center;
-    border: 1px solid #ff77a0;
-    border-radius: 50%;
-    color: #ff77a0;
-    line-height: 1;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .enquiry-confirmation:not([hidden]) {
+      animation: enquiry-confirmation-in 320ms ease-out both;
+    }
+  }
+
+  @keyframes enquiry-confirmation-in {
+    from {
+      opacity: 0;
+      translate: 0 0.75rem;
+    }
   }
 
   .enquiry-confirmation h4 {
@@ -209,7 +213,7 @@ const privacy = legalCopy[locale].documents.privacy;
   .enquiry-confirmation p {
     max-inline-size: 42ch;
     margin-block-start: 0.625rem;
-    color: #e9e1e4;
+    color: #555;
     line-height: 1.5;
   }
 
@@ -223,8 +227,7 @@ const privacy = legalCopy[locale].documents.privacy;
   }
 
   .send-another:hover {
-    background: #fcfcfc;
-    color: #292929;
+    background: #efefef;
   }
 
   fieldset {
@@ -433,13 +436,13 @@ const privacy = legalCopy[locale].documents.privacy;
 
     sendAnother.addEventListener('click', () => {
       confirmation.hidden = true;
-      form.hidden = false;
+      form.inert = false;
       name.focus();
     });
 
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
-      if (form.hidden || send.disabled) return;
+      if (form.inert || send.disabled) return;
 
       const input = new FormData(form);
       const values = JSON.stringify([...input]);
@@ -464,7 +467,8 @@ const privacy = legalCopy[locale].documents.privacy;
 
         lastSubmission = undefined;
         if (JSON.stringify([...new FormData(form)]) === values) form.reset();
-        form.hidden = true;
+        form.querySelector<HTMLElement>(':popover-open')?.hidePopover();
+        form.inert = true;
         confirmation.hidden = false;
         confirmationTitle.focus();
       } catch {
