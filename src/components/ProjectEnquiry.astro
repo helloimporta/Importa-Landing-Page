@@ -58,7 +58,7 @@ const privacy = legalCopy[locale].documents.privacy;
       <legend>
         <span class="group-title"><span class="group-number" aria-hidden="true">2</span>{copy.company}</span>
       </legend>
-      <div class="fields fields-pair">
+      <div class="fields fields-pair" data-step-fields inert>
         <div class="field">
           <label for="enquiry-company">{copy.companyName}</label>
           <input id="enquiry-company" name="company" type="text" autocomplete="organization" maxlength="160" />
@@ -83,7 +83,7 @@ const privacy = legalCopy[locale].documents.privacy;
       <legend>
         <span class="group-title"><span class="group-number" aria-hidden="true">3</span>{copy.project}</span>
       </legend>
-      <div class="fields fields-timeline">
+      <div class="fields fields-timeline" data-step-fields inert>
         <EnquirySelect
           name="budget"
           label={copy.budget}
@@ -100,7 +100,7 @@ const privacy = legalCopy[locale].documents.privacy;
       <legend>
         <span class="group-title"><span class="group-number" aria-hidden="true">4</span>{copy.more}</span>
       </legend>
-      <div class="field">
+      <div class="field" data-step-fields inert>
         <label for="enquiry-details">{copy.details}<span aria-hidden="true"> *</span></label>
         <textarea id="enquiry-details" name="details" rows="4" maxlength="6000" required>{copy.detailsDefault}</textarea>
       </div>
@@ -323,6 +323,11 @@ const privacy = legalCopy[locale].documents.privacy;
 <script>
   import { actions, isInputError } from 'astro:actions';
 
+  const setStepDisabled = (step: HTMLFieldSetElement, disabled: boolean) => {
+    step.disabled = disabled;
+    step.querySelector<HTMLElement>('[data-step-fields]')!.inert = disabled;
+  };
+
   const showFieldError = (input: HTMLInputElement, error: HTMLElement) => {
     const invalid = input.willValidate && !input.validity.valid && !input.validity.valueMissing;
     const message = invalid ? error.dataset.message! : '';
@@ -348,12 +353,12 @@ const privacy = legalCopy[locale].documents.privacy;
     let lastSubmission: { values: string; id: string } | undefined;
 
     const updateSteps = () => {
-      companyStep.disabled = !name.value.trim() || !email.validity.valid;
+      setStepDisabled(companyStep, !name.value.trim() || !email.validity.valid);
       showFieldError(email, emailError);
       showFieldError(website, websiteError);
       companyDetailsEntered ||= !companyStep.disabled && Boolean(company.value || website.value);
-      projectStep.disabled = companyStep.disabled || !companyDetailsEntered;
-      detailsStep.disabled = projectStep.disabled || !new FormData(form).get('budget');
+      setStepDisabled(projectStep, companyStep.disabled || !companyDetailsEntered);
+      setStepDisabled(detailsStep, projectStep.disabled || !new FormData(form).get('budget'));
       send.disabled = sending || detailsStep.disabled || !details.value.trim() || !website.validity.valid;
 
       if (projectStep.disabled) {

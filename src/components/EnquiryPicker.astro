@@ -173,6 +173,11 @@ const Picker = kind === 'select' ? 'enquiry-select' : 'div';
 
     popup.addEventListener('beforetoggle', (event) => {
       const open = (event as ToggleEvent).newState === 'open';
+      if (open && trigger.matches(':disabled')) {
+        event.preventDefault();
+        return;
+      }
+
       trigger.setAttribute('aria-expanded', String(open));
       if (!open) delete popup.dataset.pickerSide;
     });
