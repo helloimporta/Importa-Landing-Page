@@ -3,29 +3,34 @@ import HeroPattern from './HeroPattern.astro';
 
 interface Props {
   title: string;
-  principles: readonly string[];
+  items: readonly { title: string; description: string }[];
   quote: {
     text: string;
     attribution: string;
   };
 }
 
-const { title, principles, quote } = Astro.props;
+const { title, items, quote } = Astro.props;
 ---
 
-<section class="studio" aria-labelledby="studio-title">
+<section id="services" class="studio" aria-labelledby="studio-title" data-smooth-scroll-target>
   <div class="studio-panel">
     <h2 id="studio-title" class="studio-title font-hero font-medium">{title}</h2>
-    <ul class="studio-principles" role="list">
-      {principles.map((principle) => <li>{principle}</li>)}
+    <ul class="studio-services" role="list">
+      {items.map(({ title, description }) => (
+        <li>
+          <h3 class="font-medium">{title}</h3>
+          <p>{description}</p>
+        </li>
+      ))}
     </ul>
   </div>
   <figure class="quote-panel">
-    <HeroPattern tone="dark" />
+    <HeroPattern tone="dark" mobileWave />
     <div class="quote-content">
       <span class="quote-mark font-hero" aria-hidden="true">“</span>
       <blockquote class="font-hero font-medium">
-        <p>{quote.text}</p>
+        <p>{quote.text}<span class="quote-mark-close" aria-hidden="true">”</span></p>
       </blockquote>
     </div>
     <figcaption>{quote.attribution}</figcaption>
@@ -41,6 +46,7 @@ const { title, principles, quote } = Astro.props;
     min-block-size: max(40rem, calc(100svh - 2 * var(--studio-gutter)));
     margin-inline: var(--studio-gutter);
     padding-block-end: var(--studio-gutter);
+    scroll-margin-block-start: 4.5rem;
   }
 
   .studio-panel,
@@ -68,19 +74,19 @@ const { title, principles, quote } = Astro.props;
     text-wrap: balance;
   }
 
-  .studio-principles {
+  .studio-services {
     max-inline-size: 43ch;
     font-size: clamp(1rem, 1.45vw, 1.375rem);
     line-height: 1.35;
     text-wrap: pretty;
   }
 
-  .studio-principles li {
+  .studio-services li {
     padding-block: 0.65em;
     border-block-start: 1px solid #29292926;
   }
 
-  .studio-principles li:last-child {
+  .studio-services li:last-child {
     padding-block-end: 0;
   }
 
@@ -101,10 +107,14 @@ const { title, principles, quote } = Astro.props;
 
   .quote-mark {
     display: block;
-    color: var(--color-lime);
     font-size: 4.25rem;
     font-weight: 700;
     line-height: 0.72;
+  }
+
+  .quote-mark,
+  .quote-mark-close {
+    color: var(--color-lime);
   }
 
   blockquote {

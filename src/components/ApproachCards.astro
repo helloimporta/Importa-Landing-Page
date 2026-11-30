@@ -10,14 +10,14 @@ const { locale } = Astro.props;
 ---
 
 <ul class="card-stack" data-card-stack role="list" aria-labelledby="approach-title">
-  {approachCards.map(({ principle, surface, description }) => (
+  {approachCards.map(({ principle, surface, title, description }) => (
     <li class="approach-card" style={{ '--card-surface': surface }}>
       <div class="card-face">
         <div class="card-art" data-principle={principle}>
           <PrincipleArt {principle} />
         </div>
         <div class="card-copy">
-          <h3 class="font-hero font-medium text-balance" lang="en">{principle}</h3>
+          <h3 class="font-hero font-medium text-balance">{title[locale]}</h3>
           <p>{description[locale]}</p>
         </div>
       </div>

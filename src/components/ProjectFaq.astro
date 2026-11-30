@@ -14,21 +14,23 @@ const email = contactEmail[locale];
 <section id="project-faq" class="faq" aria-labelledby="faq-title">
   <div class="faq-content">
     <header class="faq-header">
-      <h3 id="faq-title" class="font-hero font-medium">{title}</h3>
+      <h2 id="faq-title" class="font-hero font-medium">{title}</h2>
       <p>
         {contactPrompt}<br />
         <a href={`mailto:${email}`}>{contactAction}</a>
       </p>
     </header>
 
-    {questions.map(({ question, answer }) => (
+    {questions.map(({ question, answer, link }) => (
       <details>
         <summary>
           <span>{question}</span>
           <span class="faq-icon" aria-hidden="true"></span>
         </summary>
         <div class="faq-panel">
-          <p class="faq-answer">{answer}</p>
+          <p class="faq-answer">
+            {answer}{link && <>{' '}<a class="underline underline-offset-4" href={link.href}>{link.label}</a></>}
+          </p>
         </div>
       </details>
     ))}
@@ -54,7 +56,7 @@ const email = contactEmail[locale];
     margin-block-end: clamp(1.75rem, 4vw, 3.5rem);
   }
 
-  h3 {
+  h2 {
     font-size: clamp(2.25rem, 3.05vw, 3rem);
     line-height: 1;
     letter-spacing: -0.06em;

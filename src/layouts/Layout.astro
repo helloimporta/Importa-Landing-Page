@@ -6,11 +6,14 @@ interface Props {
 	lang: 'en' | 'es';
 	title: string;
 	description: string;
-	localizedPaths?: Record<Props['lang'], string>;
+	localizedPaths: Record<Props['lang'], string>;
+	socialTitle?: string;
+	socialDescription?: string;
 }
 
-const { lang, title, description, localizedPaths } = Astro.props;
+const { lang, title, description, localizedPaths, socialTitle = title, socialDescription = description } = Astro.props;
 const site = Astro.site;
+const canonical = site && new URL(localizedPaths[lang], site).href;
 ---
 
 <!doctype html>
@@ -54,12 +57,20 @@ const site = Astro.site;
 		</script>
 		<meta name="generator" content={Astro.generator} />
 		<meta name="description" content={description} />
-		{site && localizedPaths && (
+		{site && canonical && (
 			<>
-				<link rel="canonical" href={new URL(localizedPaths[lang], site).href} />
+				<link rel="canonical" href={canonical} />
 				{Object.entries(localizedPaths).map(([language, path]) => (
 					<link rel="alternate" hreflang={language} href={new URL(path, site).href} />
 				))}
+				<link rel="alternate" hreflang="x-default" href={new URL(localizedPaths.en, site).href} />
+				<meta property="og:type" content="website" />
+				<meta property="og:site_name" content="Importa" />
+				<meta property="og:title" content={socialTitle} />
+				<meta property="og:description" content={socialDescription} />
+				<meta property="og:url" content={canonical} />
+				<meta property="og:image" content={new URL('/logo.jpg', site).href} />
+				<meta property="og:image:alt" content="Importa" />
 			</>
 		)}
 		<link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png" />
@@ -69,6 +80,7 @@ const site = Astro.site;
 		<meta name="apple-mobile-web-app-title" content="Importa" />
 		<link rel="manifest" href="/site.webmanifest" />
 		<title>{title}</title>
+		<slot name="head" />
 	</head>
 	<body>
 		<slot />

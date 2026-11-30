@@ -10,33 +10,37 @@ export const approachCards = [
   {
     principle: 'Understand',
     surface: '#eceee6',
+    title: { en: 'Understand', es: 'Entender' },
     description: {
-      en: 'We listen first to understand who the project is for, what they need, and what the work has to achieve.',
-      es: 'Escuchamos primero para entender a quién va dirigido el proyecto, qué necesita y qué debe lograr.',
+      en: 'We talk to the people who do the work and look at the process, constraints, and business goals to find what’s causing the problem.',
+      es: 'Escuchamos a quienes hacen el trabajo y revisamos los procesos, los límites y los objetivos del negocio para entender qué está causando el problema.',
     },
   },
   {
     principle: 'Design',
     surface: '#edf0df',
+    title: { en: 'Design', es: 'Diseñar' },
     description: {
-      en: 'We map how people will move through the site and prototype the key interactions so we can try them early.',
-      es: 'Dibujamos el recorrido del sitio y prototipamos las interacciones clave para poder probarlas desde el inicio.',
+      en: 'We compare options and choose the simplest approach that meets your needs. Sometimes a change to the process or an existing tool is enough.',
+      es: 'Comparamos alternativas y elegimos la más sencilla que resuelva la necesidad. A veces basta con ajustar el proceso o aprovechar una herramienta existente.',
     },
   },
   {
     principle: 'Build',
     surface: '#e8eae2',
+    title: { en: 'Build', es: 'Implementar' },
     description: {
-      en: 'We turn the prototype into a working site, build reusable components, and test it across devices.',
-      es: 'Convertimos el prototipo en un sitio funcional, creamos componentes reutilizables y lo probamos en distintos dispositivos.',
+      en: 'We configure, integrate, or build the solution and test it with your team. We consider security and maintainability from the start.',
+      es: 'Configuramos, integramos o desarrollamos la solución y la probamos con tu equipo. Consideramos la seguridad y el mantenimiento desde el inicio.',
     },
   },
   {
     principle: 'Improve',
     surface: '#ebeedc',
+    title: { en: 'Improve', es: 'Mejorar' },
     description: {
-      en: 'After launch, we look at how people use the site and prioritize changes that make it easier to use.',
-      es: 'Después del lanzamiento, revisamos cómo se usa el sitio y priorizamos los cambios que facilitan su uso.',
+      en: 'We review how the solution performs in day-to-day work, listen to the people using it, and prioritize improvements based on what we learn.',
+      es: 'Revisamos cómo funciona la solución en el día a día, escuchamos a quienes la usan y priorizamos las mejoras a partir de lo que aprendemos.',
     },
   },
 ] as const;
@@ -45,73 +49,79 @@ export type ApproachPrinciple = (typeof approachCards)[number]['principle'];
 
 export const landingCopy = {
   en: {
-    title: 'Importa | Creative web development for agencies',
+    seo: {
+      title: 'Technology Consulting, Software & Automation | Importa',
+      description: 'Importa helps businesses improve operations through technology consulting, custom software development, business process automation, and AI integration.',
+      socialTitle: 'Technology for what really matters | Importa',
+      socialDescription: 'Modernize your systems, reduce manual work, and choose the technology that makes sense for your business.',
+    },
     skip: 'Skip to content',
-    language: 'Language',
     hero: {
-      title: 'Creative development team for agencies with big ideas to deliver',
-      studio: 'Independent web studio',
-      reach: 'Available worldwide',
-      description:
-        'We’re a team of senior developers who partner with creative agencies around the world to build memorable experiences for the web.',
-      action: 'See how we work',
+      title: 'Technology for what really matters.',
+      category: 'Technology consulting',
+      description: 'We help businesses simplify operations, modernize their systems, and spend less time on manual work. We start by understanding where your team gets stuck.',
+      action: 'Let’s talk',
+      servicesAction: 'Explore our services',
     },
     approach: {
-      title: 'Creative devs you can count on.',
-      description:
-        'We join your team when the work has to land. Bring us in for rebrands, campaigns and product launches where the details matter.',
+      title: 'How we work',
+      description: 'We get to the root of the problem, agree on what needs to improve, and choose an approach your team can use and maintain.',
     },
-    studio: {
-      title: 'Engineering for real work.',
-      principles: [
-        'We listen to the people who do the work.',
-        'We test ideas with you before we integrate, automate, or build custom software.',
-        'We improve the solution based on real use.',
+    services: {
+      title: 'Services',
+      items: [
+        { title: 'Technology consulting', description: 'Assess your systems, compare tools, and decide what to improve first.' },
+        { title: 'Software engineering', description: 'Build custom software, modernize existing applications, or connect systems that need to share data.' },
+        { title: 'Business process automation', description: 'Simplify workflows and reduce repetitive tasks such as data entry and approval reminders.' },
+        { title: 'AI consulting and integration', description: 'Assess where AI can help, then test uses such as document processing or internal assistants.' },
       ],
       quote: {
         text: 'A good solution makes work easier for the people who use it.',
-        attribution: 'Importa, a note from the studio',
+        attribution: 'Importa.',
       },
     },
     contactIntro: 'Let’s talk\nabout your\nproject.',
     contact: {
-      title: 'Build your next project with us',
-      action: 'Start a conversation',
+      title: 'What would make work easier for your team?',
+      action: 'Email us',
     },
   },
   es: {
-    title: 'Importa | Desarrollo web creativo para agencias',
+    seo: {
+      title: 'Consultoría tecnológica, software y automatización | Importa',
+      description: 'Importa ayuda a las empresas a mejorar sus operaciones con consultoría tecnológica, desarrollo de software a medida, automatización e integración de IA.',
+      socialTitle: 'Tecnología para lo que importa | Importa',
+      socialDescription: 'Moderniza tus sistemas, reduce el trabajo manual y elige la tecnología que tiene sentido para tu empresa.',
+    },
     skip: 'Saltar al contenido',
-    language: 'Idioma',
     hero: {
-      title: 'Equipo de desarrollo creativo para agencias con grandes ideas',
-      studio: 'Estudio web independiente',
-      reach: 'Disponible en todo el mundo',
-      description:
-        'Somos un equipo de desarrollo sénior. Colaboramos con agencias creativas de todo el mundo para crear experiencias web memorables.',
-      action: 'Cómo trabajamos',
+      title: 'Tecnología para lo que importa.',
+      category: 'Consultoría tecnológica',
+      description: 'Ayudamos a empresas a simplificar sus operaciones, modernizar sus sistemas y reducir el trabajo manual. Empezamos por entender qué le está quitando tiempo a tu equipo.',
+      action: 'Hablemos',
+      servicesAction: 'Conoce nuestros servicios',
     },
     approach: {
-      title: 'Un equipo creativo con el que puedes contar.',
-      description:
-        'Nos sumamos a tu equipo en proyectos donde cada detalle cuenta, desde renovaciones de marca y campañas hasta lanzamientos de producto.',
+      title: 'Cómo trabajamos',
+      description: 'Buscamos la causa del problema, acordamos qué debe mejorar y elegimos una solución que tu equipo pueda usar y mantener.',
     },
-    studio: {
-      title: 'Ingeniería para el trabajo real.',
-      principles: [
-        'Escuchamos a quienes hacen el trabajo.',
-        'Probamos contigo qué integrar, automatizar o desarrollar a medida.',
-        'Mejoramos a partir del uso real.',
+    services: {
+      title: 'Servicios',
+      items: [
+        { title: 'Consultoría tecnológica', description: 'Evalúa tus sistemas, compara herramientas y decide por dónde empezar.' },
+        { title: 'Ingeniería de software', description: 'Desarrolla software a medida, moderniza tus aplicaciones o integra sistemas que necesitan compartir datos.' },
+        { title: 'Automatización de procesos', description: 'Simplifica procesos y reduce tareas repetitivas como registrar datos o enviar recordatorios de aprobación.' },
+        { title: 'Consultoría e integración de IA', description: 'Evalúa dónde puede servir la inteligencia artificial y prueba aplicaciones como el procesamiento de documentos o los asistentes internos.' },
       ],
       quote: {
-        text: 'Una buena solución hace más fácil el trabajo de quienes la usan.',
-        attribution: 'Importa, nota del estudio',
+        text: 'Una buena solución facilita el trabajo de quienes la usan.',
+        attribution: 'Importa.',
       },
     },
-    contactIntro: 'Hablemos\nsobre tu\nproyecto.',
+    contactIntro: 'Hablemos\nde tu\nproyecto.',
     contact: {
-      title: 'Construye tu próximo proyecto con nosotros',
-      action: 'Hablemos',
+      title: '¿Qué le facilitaría el trabajo a tu equipo?',
+      action: 'Escríbenos',
     },
   },
 };

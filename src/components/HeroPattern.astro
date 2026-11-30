@@ -1,12 +1,19 @@
 ---
 interface Props {
   tone?: 'light' | 'dark';
+  mobileWave?: boolean;
 }
 
-const { tone = 'light' } = Astro.props;
+const { tone = 'light', mobileWave = false } = Astro.props;
 ---
 
-<canvas class="pattern pointer-events-none absolute inset-0 size-full" data-cross-pattern data-tone={tone} aria-hidden="true"></canvas>
+<canvas
+  class="pattern pointer-events-none absolute inset-0 size-full"
+  data-cross-pattern
+  data-tone={tone}
+  data-mobile-wave={mobileWave ? '' : undefined}
+  aria-hidden="true"
+></canvas>
 <span class="pattern-cursor pointer-events-none absolute top-0 left-0 z-10 size-2.5 -translate-1/2 rounded-full bg-lime" data-cross-cursor aria-hidden="true" hidden></span>
 
 <style>
@@ -277,16 +284,28 @@ const { tone = 'light' } = Astro.props;
     resize();
     new ResizeObserver(resize).observe(canvas);
 
-    gsap.matchMedia().add('(prefers-reduced-motion: no-preference) and (any-hover: hover) and (any-pointer: fine)', () => {
-      let nextWave = 0;
+    gsap.matchMedia().add({
+      motion: '(prefers-reduced-motion: no-preference)',
+      hover: '(hover: hover) and (pointer: fine)',
+    }, ({ conditions }) => {
+      if (!conditions?.motion) return;
+
+      const canHover = conditions.hover;
+      if (!canHover && !canvas.hasAttribute('data-mobile-wave')) return;
+
+      const waveInterval = canHover ? 0.05 : 1 / 15;
+      const waveSpeed = canHover ? 1 : 0.6;
+      let lastWave: number | undefined;
       let nextTrail = 0;
 
       function tick(time: number, delta: number) {
-        if (time >= nextWave) {
-          nextWave = time + 0.05;
-          waveTime = time;
+        const elapsed = time - (lastWave ?? time);
+        if (lastWave === undefined || elapsed >= waveInterval) {
+          lastWave = time;
+          waveTime += elapsed * waveSpeed;
           drawWave();
         }
+        if (!canHover) return;
         if (!pointer && !follower && trail.size === 0 && trace.length === 0) return;
 
         const now = performance.now();
@@ -316,19 +335,24 @@ const { tone = 'light' } = Astro.props;
           gsap.ticker.add(tick);
         } else {
           gsap.ticker.remove(tick);
-          resetTrail(true);
+          lastWave = undefined;
+          if (canHover) resetTrail(true);
         }
       });
       observer.observe(canvas);
-      window.addEventListener('pointermove', move, { passive: true });
-      window.addEventListener('pointerout', leave);
+      if (canHover) {
+        window.addEventListener('pointermove', move, { passive: true });
+        window.addEventListener('pointerout', leave);
+      }
 
       return () => {
         observer.disconnect();
         gsap.ticker.remove(tick);
-        window.removeEventListener('pointermove', move);
-        window.removeEventListener('pointerout', leave);
-        resetTrail(true);
+        if (canHover) {
+          window.removeEventListener('pointermove', move);
+          window.removeEventListener('pointerout', leave);
+          resetTrail(true);
+        }
       };
     });
   }

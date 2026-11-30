@@ -1,3 +1,7 @@
+## Brand content
+
+Use the [Importa brand and content guide](docs/brand-content.md) for copy, UX writing, and SEO in English and Spanish.
+
 ## Development
 
 When starting the dev server, use background mode:

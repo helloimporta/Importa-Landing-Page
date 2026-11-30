@@ -30,7 +30,7 @@ export const legalCopy: Record<Locale, {
           {
             id: 'site-owner',
             title: 'About Importa',
-            text: 'Importa is an independent web studio that works with creative agencies. This website introduces the studio, its services and its approach to projects. This provisional notice will be updated with the website operator’s legal and contact details.',
+            text: 'Importa is a technology consulting company. This website describes our services in technology consulting, software engineering, process automation and AI integration, and explains how we work with organizations. This provisional notice will be updated with the website operator’s legal and contact details.',
           },
           {
             id: 'site-use',
@@ -102,7 +102,7 @@ export const legalCopy: Record<Locale, {
           {
             id: 'site-owner',
             title: 'Sobre Importa',
-            text: 'Importa es un estudio web independiente que colabora con agencias creativas. Este sitio presenta el estudio, sus servicios y su forma de trabajar. Este aviso provisional se actualizará con los datos legales y de contacto del titular del sitio.',
+            text: 'Importa es una consultora tecnológica. Este sitio presenta nuestros servicios de consultoría, ingeniería de software, automatización de procesos e integración de inteligencia artificial, y explica cómo trabajamos con las organizaciones. Este aviso provisional se actualizará con los datos legales y de contacto del titular del sitio.',
           },
           {
             id: 'site-use',

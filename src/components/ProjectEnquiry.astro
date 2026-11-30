@@ -20,9 +20,8 @@ const privacy = legalCopy[locale].documents.privacy;
   <div class="enquiry-intro">
     <h3 id="enquiry-title" class="font-hero font-medium">{copy.title}</h3>
     <p>{copy.description}</p>
-    <p>{copy.emailIntro}{' '}<a href={`mailto:${email}`}>{email}</a>.{' '}{copy.responseTime}</p>
+    <p>{copy.emailIntro}{' '}<a href={`mailto:${email}`}>{email}</a>.</p>
     <p>{copy.whatsappIntro}{' '}<a href="#">WhatsApp</a>.</p>
-    <p class="enquiry-timezone">{copy.timezone}</p>
   </div>
 
   <div class="enquiry-card">
@@ -55,11 +54,12 @@ const privacy = legalCopy[locale].documents.privacy;
         </div>
       </fieldset>
 
-      <fieldset id="enquiry-company-step" disabled>
+      <fieldset id="enquiry-company-step" aria-describedby="enquiry-company-hint" disabled>
         <legend>
           <span class="group-title"><span class="group-number" aria-hidden="true">2</span>{copy.company}</span>
         </legend>
         <div class="fields fields-pair" data-step-fields inert>
+          <p id="enquiry-company-hint" class="company-hint">{copy.companyHint}</p>
           <div class="field">
             <label for="enquiry-company">{copy.companyName}</label>
             <input id="enquiry-company" name="company" type="text" autocomplete="organization" maxlength="160" />
@@ -103,7 +103,7 @@ const privacy = legalCopy[locale].documents.privacy;
         </legend>
         <div class="field" data-step-fields inert>
           <label for="enquiry-details">{copy.details}<span aria-hidden="true"> *</span></label>
-          <textarea id="enquiry-details" name="details" rows="4" maxlength="6000" required>{copy.detailsDefault}</textarea>
+          <textarea id="enquiry-details" name="details" rows="4" maxlength="6000" placeholder={copy.detailsPlaceholder} required></textarea>
         </div>
       </fieldset>
 
@@ -157,7 +157,9 @@ const privacy = legalCopy[locale].documents.privacy;
     margin-block-start: 1.5rem;
   }
 
-  .enquiry-timezone {
+  .company-hint {
+    grid-column: 1 / -1;
+    color: #555;
     font-size: 0.8125rem;
   }
 

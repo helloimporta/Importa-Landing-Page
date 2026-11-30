@@ -7,7 +7,7 @@ import tailwindcss from '@tailwindcss/vite';
 // https://astro.build/config
 export default defineConfig({
   adapter: node({ mode: 'standalone' }),
-  site: process.env.SITE_URL || undefined,
+  site: process.env.SITE_URL || 'https://importa.pro',
   i18n: {
     defaultLocale: 'en',
     locales: ['en', 'es'],
