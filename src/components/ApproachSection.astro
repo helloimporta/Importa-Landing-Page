@@ -34,7 +34,7 @@ const { locale, title, description } = Astro.props;
 
   .approach-intro {
     display: grid;
-    min-block-size: 100dvh;
+    min-block-size: 65dvh;
     place-items: center;
     padding: clamp(4.5rem, 10svh, 7rem) 1.25rem;
     text-align: center;
@@ -47,9 +47,13 @@ const { locale, title, description } = Astro.props;
     overflow: clip;
   }
 
+  .approach-sequence[data-animated] .approach-intro {
+    min-block-size: 100dvh;
+  }
+
   .approach-sequence[data-animated]::after {
     display: block;
-    block-size: calc((var(--card-count) * 0.68 + 0.36) * 100svh);
+    block-size: calc((var(--card-count) * 0.55 + 0.30) * 100svh);
     content: '';
   }
 
