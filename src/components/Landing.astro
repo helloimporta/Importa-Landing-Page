@@ -1,6 +1,6 @@
 ---
 import { getRelativeLocaleUrl } from 'astro:i18n';
-import { landingCopy, type Locale } from '../content/landing';
+import { contactEmail, landingCopy, type Locale } from '../content/landing';
 import Layout from '../layouts/Layout.astro';
 import ApproachSection from './ApproachSection.astro';
 import ContactIntro from './ContactIntro.astro';
@@ -84,7 +84,7 @@ const copy = landingCopy[locale];
     <ContactIntro title={copy.contactIntro} />
     <ProjectEnquiry {locale} />
     <ProjectFaq {locale} />
-    <ContactSection {...copy.contact} />
+    <ContactSection {...copy.contact} email={contactEmail[locale]} />
   </main>
   <SiteFooter {locale} />
 </Layout>
