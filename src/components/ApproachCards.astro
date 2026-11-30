@@ -149,6 +149,12 @@ const { locale } = Astro.props;
 
     const cards = Array.from(stack.querySelectorAll<HTMLElement>('.approach-card'));
     const media = gsap.matchMedia();
+    const deckSpace = '(min-width: 20rem) and (min-height: 32rem)';
+    const dealStart = 0.38;
+    const dealInterval = 1.46;
+    const entryDuration = 0.86;
+    const settleDuration = 0.29;
+    const landingTime = entryDuration + settleDuration;
 
     media.add('(prefers-reduced-motion: no-preference)', () => {
       const observer = new IntersectionObserver((entries) => {
@@ -158,7 +164,7 @@ const { locale } = Astro.props;
       }, { threshold: 0.15 });
 
       // The deck manages its own active card; this observer is only for the list.
-      const deckQuery = window.matchMedia('(min-width: 48rem) and (min-height: 35rem) and (hover: hover) and (pointer: fine)');
+      const deckQuery = window.matchMedia(deckSpace);
       const updateList = () => {
         observer.disconnect();
         cards.forEach((card) => card.style.removeProperty('--art-idle'));
@@ -173,7 +179,7 @@ const { locale } = Astro.props;
       };
     });
 
-    media.add('(min-width: 48rem) and (min-height: 35rem) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)', () => {
+    media.add(`${deckSpace} and (prefers-reduced-motion: no-preference)`, () => {
       sequence.dataset.animated = '';
       stack.dataset.animated = '';
 
@@ -181,7 +187,7 @@ const { locale } = Astro.props;
       let stackExited = false;
       const updateActiveArt = () => {
         const time = timeline.time();
-        const active = Math.min(cards.length - 1, Math.floor((time - 1.43) / 1.36));
+        const active = Math.min(cards.length - 1, Math.floor((time - dealStart - landingTime) / dealInterval));
         const play = sceneVisible && !stackExited;
         cards.forEach((card, index) => card.style.setProperty('--art-idle', play && index === active ? 'running' : 'paused'));
       };
@@ -213,10 +219,10 @@ const { locale } = Astro.props;
         const restingX = () => side * Math.min(18, stage.clientWidth * 0.025);
         const restingY = (index - 1.5) * 8;
         const label = `deal-${index + 1}`;
-        const artStart = `${label}+=0.39`;
+        const artStart = `${label}+=${landingTime}`;
 
         timeline
-          .addLabel(label, 0.38 + index * 1.36)
+          .addLabel(label, dealStart + index * dealInterval)
           .set(card, { opacity: 1, pointerEvents: 'auto' }, label)
           .fromTo(card, {
             x: () => side * (stage.clientWidth / 2 + card.offsetWidth * 0.3),
@@ -228,7 +234,7 @@ const { locale } = Astro.props;
             y: restingY - 15,
             rotation: rest + side * 4,
             scale: 1.025,
-            duration: 0.76,
+            duration: entryDuration,
             ease: 'power2.inOut',
             immediateRender: false,
           }, label)
@@ -237,9 +243,9 @@ const { locale } = Astro.props;
             y: restingY,
             rotation: rest,
             scale: 1,
-            duration: 0.29,
+            duration: settleDuration,
             ease: 'power2.out',
-          }, `${label}+=0.76`)
+          }, `${label}+=${entryDuration}`)
           .to(art, { '--art-progress': 1, duration: 0.88, ease: 'power2.inOut' }, artStart);
 
         if (index === 0) {
@@ -258,7 +264,7 @@ const { locale } = Astro.props;
         scrollTrigger: {
           trigger: curtain,
           start: 'top bottom',
-          end: 'top 18%',
+          end: 'top 8%',
           scrub: true,
           invalidateOnRefresh: true,
           onUpdate: ({ progress }) => {

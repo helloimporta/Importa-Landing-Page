@@ -46,19 +46,25 @@ const { locale, title, description } = Astro.props;
   .approach-sequence[data-animated] .approach {
     position: sticky;
     inset-block: 0;
-    block-size: 100dvh;
+    block-size: 100svh;
     overflow: clip;
   }
 
   .approach-sequence[data-animated] .approach-intro {
-    min-block-size: 100dvh;
+    min-block-size: 100svh;
   }
 
   .approach-sequence[data-animated] .approach-curtain {
     position: relative;
     z-index: 1;
-    margin-block-start: calc((var(--card-count) * 0.55 + 0.30) * 100svh);
+    margin-block-start: calc((var(--card-count) * 0.61 + 0.34) * 100svh);
     background: var(--page-background);
+  }
+
+  @media (max-width: 47.999rem) {
+    .approach-sequence[data-animated] .approach-curtain {
+      margin-block-start: calc((var(--card-count) * 0.58 + 0.34) * 100svh);
+    }
   }
 
   .approach-title {
