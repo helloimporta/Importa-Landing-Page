@@ -36,7 +36,7 @@ const blockDuration = 470;
 const buildDuration = Math.max(...blocks.map(({ delay }) => delay)) + blockDuration;
 ---
 
-<section id="contact-cta" class="contact relative isolate overflow-hidden" aria-labelledby="contact-title">
+<section class="contact relative isolate overflow-hidden" data-contact-cta aria-labelledby="contact-title">
   <HeroPattern />
   <div class="construction" data-construction data-build-duration={buildDuration} style={{ '--block-duration': `${blockDuration}ms` }} aria-hidden="true">
     <div class="construction-stage" style={{ '--stage-width': width, '--stage-height': height }}>
@@ -77,6 +77,7 @@ const buildDuration = Math.max(...blocks.map(({ delay }) => delay)) + blockDurat
     background: radial-gradient(ellipse at 50% 42%, #eee 20%, #e2e2e2 100%);
     box-shadow: 0 2px 3px #2929290a, 0 8px 20px #2929290f;
     color: #292929;
+    pointer-events: auto;
   }
 
   .construction {
@@ -253,7 +254,15 @@ const buildDuration = Math.max(...blocks.map(({ delay }) => delay)) + blockDurat
 </style>
 
 <script>
-  const contact = document.querySelector<HTMLElement>('#contact-cta');
+  import gsap from 'gsap';
+  import ScrollTrigger from 'gsap/ScrollTrigger';
+
+  gsap.registerPlugin(ScrollTrigger);
+
+  const contact = document.querySelector<HTMLElement>('[data-contact-cta]');
+  const finale = contact?.closest<HTMLElement>('[data-contact-finale]');
+  const tail = finale?.querySelector<HTMLElement>('[data-contact-tail]');
+  const track = contact?.closest<HTMLElement>('[data-contact-cta-track]');
   const footer = document.querySelector<HTMLElement>('[data-site-footer]');
   const construction = contact?.querySelector<HTMLElement>('[data-construction]');
   const action = contact?.querySelector<HTMLElement>('.contact-action');
@@ -265,6 +274,42 @@ const buildDuration = Math.max(...blocks.map(({ delay }) => delay)) + blockDurat
 
     reserveFooterSpace();
     new ResizeObserver(reserveFooterSpace).observe(footer);
+  }
+
+  if (contact && finale && tail && track) {
+    gsap.matchMedia().add('(min-height: 28rem) and (prefers-reduced-motion: no-preference)', () => {
+      finale.dataset.ctaOverlap = '';
+      finale.style.setProperty('--contact-tail-height', `${tail.offsetHeight}px`);
+      const travel = () => parseFloat(getComputedStyle(track).paddingBlockStart);
+
+      const entrance = gsap.fromTo(contact, { y: () => -travel() }, {
+        y: 0,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: track,
+          start: 'top bottom',
+          end: () => `top 12%-=${travel()}`,
+          scrub: true,
+          invalidateOnRefresh: true,
+        },
+      });
+
+      let refreshFrame = 0;
+      const observer = new ResizeObserver(() => {
+        finale.style.setProperty('--contact-tail-height', `${tail.offsetHeight}px`);
+        cancelAnimationFrame(refreshFrame);
+        refreshFrame = requestAnimationFrame(() => entrance.scrollTrigger?.refresh());
+      });
+      observer.observe(finale);
+      observer.observe(tail);
+
+      return () => {
+        observer.disconnect();
+        cancelAnimationFrame(refreshFrame);
+        delete finale.dataset.ctaOverlap;
+        finale.style.removeProperty('--contact-tail-height');
+      };
+    });
   }
 
   if (construction && action) {

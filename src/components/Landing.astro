@@ -82,14 +82,37 @@ const copy = landingCopy[locale];
       <StudioSection slot="next" {...copy.studio} />
       <ContactIntro slot="under-curtain" title={copy.contactIntro} />
     </ApproachSection>
-    <ProjectEnquiry {locale} />
-    <ProjectFaq {locale} />
-    <ContactSection {...copy.contact} email={contactEmail[locale]} />
+    <div class="contact-finale" data-contact-finale>
+      <ProjectEnquiry {locale} />
+      <div class="contact-tail" data-contact-tail>
+        <ProjectFaq {locale} />
+      </div>
+      <div class="contact-cta-track" data-contact-cta-track>
+        <div id="contact-cta" aria-hidden="true"></div>
+        <ContactSection {...copy.contact} email={contactEmail[locale]} />
+      </div>
+    </div>
   </main>
   <SiteFooter {locale} />
 </Layout>
 
 <style>
+  .contact-finale {
+    isolation: isolate;
+  }
+
+  .contact-finale[data-cta-overlap] .contact-tail:not(:has(:focus-visible)) {
+    position: sticky;
+    inset-block-start: calc(100dvh - var(--contact-tail-height));
+  }
+
+  .contact-finale[data-cta-overlap] .contact-cta-track {
+    position: relative;
+    z-index: 1;
+    padding-block-start: 30svh;
+    pointer-events: none;
+  }
+
   .hero-header,
   .hero-curtain {
     --hero-gutter: clamp(0.75rem, 2vw, 1.5rem);
