@@ -44,3 +44,9 @@ All commands are run from the root of the project, from a terminal:
 ## 👀 Want to learn more?
 
 Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+
+## Contact form delivery
+
+Copy `.env.example` to `.env` for local development and set `RESEND_API_KEY` to a Resend key with sending access. Verify the domain used by `RESEND_FROM_EMAIL` in Resend. The default sender is `form@importa.pro`. The English form delivers to `hello@importa.pro` and the Spanish form delivers to `hola@importa.pro`. Replies go to the address entered in the form. Zoho can continue receiving mail at the existing addresses.
+
+Set the same environment variables on your production host. Run `pnpm build` and `pnpm start` on a Node.js host to serve the prerendered pages and the server-side form action.

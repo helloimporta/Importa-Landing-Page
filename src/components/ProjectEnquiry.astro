@@ -26,6 +26,8 @@ const privacy = legalCopy[locale].documents.privacy;
   </div>
 
   <form class="enquiry-form" method="post" aria-labelledby="enquiry-title" aria-describedby="enquiry-privacy">
+    <input type="hidden" name="locale" value={locale} />
+    <input type="text" name="contactFax" tabindex="-1" autocomplete="off" hidden />
     <fieldset>
       <legend>
         <span class="group-title"><span class="group-number" aria-hidden="true">1</span>{copy.aboutYou}</span>
@@ -33,7 +35,7 @@ const privacy = legalCopy[locale].documents.privacy;
       <div class="fields fields-pair">
         <div class="field">
           <label for="enquiry-name">{copy.name}<span aria-hidden="true"> *</span></label>
-          <input id="enquiry-name" name="name" type="text" autocomplete="name" required />
+          <input id="enquiry-name" name="name" type="text" autocomplete="name" maxlength="120" required />
         </div>
         <div class="field">
           <label for="enquiry-email">{copy.email}<span aria-hidden="true"> *</span></label>
@@ -42,6 +44,7 @@ const privacy = legalCopy[locale].documents.privacy;
             name="email"
             type="email"
             autocomplete="email"
+            maxlength="254"
             pattern="[^@]+@[^@]+\.[^@]+"
             aria-describedby="enquiry-email-error"
             required
@@ -58,7 +61,7 @@ const privacy = legalCopy[locale].documents.privacy;
       <div class="fields fields-pair">
         <div class="field">
           <label for="enquiry-company">{copy.companyName}</label>
-          <input id="enquiry-company" name="company" type="text" autocomplete="organization" />
+          <input id="enquiry-company" name="company" type="text" autocomplete="organization" maxlength="160" />
         </div>
         <div class="field">
           <label for="enquiry-website">{copy.website}</label>
@@ -67,6 +70,7 @@ const privacy = legalCopy[locale].documents.privacy;
             name="website"
             type="url"
             autocomplete="url"
+            maxlength="2048"
             pattern="[Hh][Tt][Tt][Pp][Ss]?://[^\s\/][^\s]*"
             aria-describedby="enquiry-website-error"
           />
@@ -98,15 +102,18 @@ const privacy = legalCopy[locale].documents.privacy;
       </legend>
       <div class="field">
         <label for="enquiry-details">{copy.details}<span aria-hidden="true"> *</span></label>
-        <textarea id="enquiry-details" name="details" rows="4" required>{copy.detailsDefault}</textarea>
+        <textarea id="enquiry-details" name="details" rows="4" maxlength="6000" required>{copy.detailsDefault}</textarea>
       </div>
     </fieldset>
 
     <div class="form-footer">
-      <p id="enquiry-privacy">
-        {copy.privacyNotice}{' '}<a href={getRelativeLocaleUrl(locale, privacy.slug)}>{copy.privacyLink}</a>.
-      </p>
-      <button class="send-button font-mono" type="submit" disabled>{copy.send}</button>
+      <div>
+        <p id="enquiry-privacy">
+          {copy.privacyNotice}{' '}<a href={getRelativeLocaleUrl(locale, privacy.slug)}>{copy.privacyLink}</a>.
+        </p>
+        <p class="submission-result" role="status" data-sent={copy.sent} data-invalid={copy.sendInvalid} data-failed={copy.sendFailed}></p>
+      </div>
+      <button class="send-button font-mono" type="submit" data-send={copy.send} data-sending={copy.sending} disabled>{copy.send}</button>
     </div>
   </form>
 </section>
@@ -275,6 +282,24 @@ const privacy = legalCopy[locale].documents.privacy;
     text-transform: uppercase;
   }
 
+  .send-button:enabled {
+    background: #292929;
+    color: #fff;
+    cursor: pointer;
+  }
+
+  .submission-result:not(:empty) {
+    margin-block-start: 0.5rem;
+  }
+
+  .submission-result[data-state='sent'] {
+    color: #246244;
+  }
+
+  .submission-result:is([data-state='failed'], [data-state='invalid']) {
+    color: #b42318;
+  }
+
   @media (min-width: 36rem) {
     .fields-pair {
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -296,6 +321,8 @@ const privacy = legalCopy[locale].documents.privacy;
 </style>
 
 <script>
+  import { actions, isInputError } from 'astro:actions';
+
   const showFieldError = (input: HTMLInputElement, error: HTMLElement) => {
     const invalid = input.willValidate && !input.validity.valid && !input.validity.valueMissing;
     const message = invalid ? error.dataset.message! : '';
@@ -313,7 +340,12 @@ const privacy = legalCopy[locale].documents.privacy;
     const companyStep = form.querySelector<HTMLFieldSetElement>('#enquiry-company-step')!;
     const projectStep = form.querySelector<HTMLFieldSetElement>('#enquiry-project-step')!;
     const detailsStep = form.querySelector<HTMLFieldSetElement>('#enquiry-details-step')!;
+    const details = form.querySelector<HTMLTextAreaElement>('#enquiry-details')!;
+    const send = form.querySelector<HTMLButtonElement>('.send-button')!;
+    const result = form.querySelector<HTMLElement>('.submission-result')!;
     let companyDetailsEntered = false;
+    let sending = false;
+    let lastSubmission: { values: string; id: string } | undefined;
 
     const updateSteps = () => {
       companyStep.disabled = !name.value.trim() || !email.validity.valid;
@@ -322,11 +354,54 @@ const privacy = legalCopy[locale].documents.privacy;
       companyDetailsEntered ||= !companyStep.disabled && Boolean(company.value || website.value);
       projectStep.disabled = companyStep.disabled || !companyDetailsEntered;
       detailsStep.disabled = projectStep.disabled || !new FormData(form).get('budget');
+      send.disabled = sending || detailsStep.disabled || !details.value.trim() || !website.validity.valid;
 
       if (projectStep.disabled) {
         projectStep.querySelector<HTMLElement>(':popover-open')?.hidePopover();
       }
     };
+
+    const showResult = (state: 'sent' | 'invalid' | 'failed') => {
+      result.dataset.state = state;
+      result.textContent = result.dataset[state]!;
+    };
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (send.disabled) return;
+
+      const input = new FormData(form);
+      const values = JSON.stringify([...input]);
+      if (lastSubmission?.values !== values) {
+        const bytes = crypto.getRandomValues(new Uint8Array(16));
+        const id = Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
+        lastSubmission = { values, id };
+      }
+      input.set('submissionId', lastSubmission.id);
+
+      sending = true;
+      send.textContent = send.dataset.sending!;
+      result.textContent = '';
+      updateSteps();
+
+      try {
+        const { error } = await actions.sendEnquiry(input);
+        if (error) {
+          showResult(isInputError(error) ? 'invalid' : 'failed');
+          return;
+        }
+
+        lastSubmission = undefined;
+        if (JSON.stringify([...new FormData(form)]) === values) form.reset();
+        showResult('sent');
+      } catch {
+        showResult('failed');
+      } finally {
+        sending = false;
+        send.textContent = send.dataset.send!;
+        updateSteps();
+      }
+    });
 
     form.addEventListener('input', updateSteps);
     form.addEventListener('change', updateSteps);

@@ -272,5 +272,13 @@ const monthId = `enquiry-${name}-month`;
     });
 
     clear.addEventListener('click', () => choose(null));
+
+    input.form?.addEventListener('reset', (event) => {
+      requestAnimationFrame(() => {
+        if (event.defaultPrevented) return;
+        setSelection(null);
+        popup.hidePopover();
+      });
+    });
   });
 </script>

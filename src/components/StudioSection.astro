@@ -1,4 +1,6 @@
 ---
+import HeroPattern from './HeroPattern.astro';
+
 interface Props {
   title: string;
   description: string;
@@ -17,10 +19,13 @@ const { title, description, quote } = Astro.props;
     <p class="studio-description">{description}</p>
   </div>
   <figure class="quote-panel">
-    <span class="quote-mark font-hero" aria-hidden="true">“</span>
-    <blockquote class="font-hero font-medium">
-      <p>{quote.text}</p>
-    </blockquote>
+    <HeroPattern tone="dark" />
+    <div class="quote-content">
+      <span class="quote-mark font-hero" aria-hidden="true">“</span>
+      <blockquote class="font-hero font-medium">
+        <p>{quote.text}</p>
+      </blockquote>
+    </div>
     <figcaption>{quote.attribution}</figcaption>
   </figure>
 </section>
@@ -29,7 +34,9 @@ const { title, description, quote } = Astro.props;
   .studio {
     --studio-gutter: clamp(0.75rem, 2vw, 1.5rem);
     display: grid;
+    grid-auto-rows: minmax(min-content, 1fr);
     gap: var(--studio-gutter);
+    min-block-size: max(40rem, calc(100svh - 2 * var(--studio-gutter)));
     margin-inline: var(--studio-gutter);
   }
 
@@ -45,6 +52,7 @@ const { title, description, quote } = Astro.props;
     flex-direction: column;
     justify-content: space-between;
     gap: clamp(2.5rem, 6vw, 5rem);
+    padding-block-start: clamp(3.75rem, 3.8vw, 4.75rem);
     background: #fafafa;
     color: #292929;
   }
@@ -74,15 +82,9 @@ const { title, description, quote } = Astro.props;
     color: #f3eef0;
   }
 
-  .quote-panel::before {
-    position: absolute;
-    z-index: -1;
-    inset: 0;
-    background:
-      radial-gradient(circle, #f3eef02b 1px, transparent 1.25px) 0 0 / 6px 6px,
-      radial-gradient(circle, #f3eef015 1px, transparent 1.25px) 3px 3px / 6px 6px;
-    mask-image: linear-gradient(145deg, #000, #0006 53%, #0002 88%);
-    content: '';
+  .quote-content,
+  figcaption {
+    position: relative;
   }
 
   .quote-mark {
@@ -109,7 +111,6 @@ const { title, description, quote } = Astro.props;
   @media (min-width: 48rem) {
     .studio {
       grid-template-columns: minmax(0, 5fr) minmax(0, 4fr);
-      min-block-size: clamp(27rem, 74svh, 47rem);
     }
   }
 </style>

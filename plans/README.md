@@ -6,11 +6,11 @@ Revalidación con la skill `improve` el 30 de noviembre de 2026 sobre `5442061`.
 
 | Plan | Resultado | Prioridad | Esfuerzo | Dependencia | Estado |
 |---|---|---|---|---|---|
-| [001](001-cierre-de-contacto.md) | Contacto operativo y montaje sincronizado | P1 | M | — | DONE · `6cf4220` |
-| [002](002-ritmo-de-tarjetas.md) | Reparto más corto en escritorio y lista ligera en móvil | P1 | M | — | DONE · `32e1744` |
-| [003](003-estela-del-hero.md) | Puntero más directo y estela legible | P2 | M | — | DONE · `4f373d7` |
-| [004](004-apertura-de-selectores.md) | Apertura sutil de los controles del formulario | P2 | S | — | DONE · `d607217` |
-| [005](005-scroll-por-destino.md) | Scroll suave en anclas de exploración y salto accesible inmediato | P3 | S | 002 si se ejecutan ambos | IN PROGRESS |
+| [001](001-cierre-de-contacto.md) | Contacto operativo y montaje sincronizado | P1 | M | — | DONE · `76a4e58` |
+| [002](002-ritmo-de-tarjetas.md) | Reparto más corto en escritorio y lista ligera en móvil | P1 | M | — | DONE · `1cc92db` |
+| [003](003-estela-del-hero.md) | Puntero más directo y estela legible | P2 | M | — | DONE · `0e2f5ef` |
+| [004](004-apertura-de-selectores.md) | Apertura sutil de los controles del formulario | P2 | S | — | DONE · `ae1dee0` |
+| [005](005-scroll-por-destino.md) | Scroll suave en anclas de exploración y salto accesible inmediato | P3 | S | 002 si se ejecutan ambos | DONE · `5667ac7`, `54e4845` |
 
 Ejecuta 001 y 002 primero. El 003 y el 004 se pueden hacer después en cualquier orden. El 005 se verifica tras el 002 para probar el destino `#approach` con la secuencia final. El 001 y el 003 tocan bloques distintos de `Landing.astro`. Cada plan describe su propio alcance, precondiciones y pruebas. Actualiza el estado de su fila al terminar.
 
@@ -46,7 +46,10 @@ Ejecuta 001 y 002 primero. El 003 y el 004 se pueden hacer después en cualquier
 
 ## Revisión de implementación
 
-- 001 · El montaje se verificó en Chromium con 41 piezas y una duración máxima de 970 ms. Ambas rutas pasan el caso de 390 × 660 en la base del plan. Con los textos de contacto agregados en el formulario local en curso, el primer campo en español empieza en y ≈ 662 px a 390 × 660. Se conservó ese contenido.
+Entrega consolidada en `t3/fix-initial-fragment-scroll` (`54e4845`), sobre `81f72f0`. El build de producción generó seis rutas y `git diff --check` pasó.
+
+- 001 · El montaje se verificó en Chromium con 41 piezas y una duración máxima de 970 ms. En la rama final, con los textos de contacto actualizados, a 390 × 660 el primer campo empieza en y ≈ 639 px en inglés y y ≈ 662 px en español. Se conservó ese contenido.
 - 002 · Chromium confirmó 2.000 px de recorrido a 1280 × 800, 200 px de pausa final, reversa, salto directo, pausa del arte fuera de vista y modos de movimiento reducido y sin JavaScript.
 - 003 · Chromium confirmó la interacción con puntero fino y la trama estática con emulación táctil. El cambio a movimiento reducido limpia la deformación del titular y deja la trama quieta en el hero y el cierre. Las comprobaciones pasaron en ambas rutas.
 - 004 · Los tres popovers se verificaron con una copia temporal de los cambios locales del formulario. Pasaron a 1280 × 800 y 390 × 660, en ambas rutas, con 150 ms de animación normal y sin animación con movimiento reducido. La copia se retiró del worktree al terminar.
+- 005 · El CSS basado en `:target` impedía llegar al fragmento al abrir un enlace directo en Chromium de escritorio. El layout ahora habilita el scroll suave solo durante la activación de enlaces internos marcados. La carga inicial, el historial y el foco siguen a cargo del navegador. Se verificaron primer clic, salto accesible y cargas directas en Chromium, además de los cuatro destinos con movimiento reducido en Firefox.

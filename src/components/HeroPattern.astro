@@ -1,10 +1,30 @@
-<canvas class="pattern pointer-events-none absolute inset-0 size-full" data-cross-pattern aria-hidden="true"></canvas>
-<span class="pointer-events-none absolute top-0 left-0 z-10 size-2.5 -translate-1/2 rounded-full bg-[#f32a77]" data-cross-cursor aria-hidden="true" hidden></span>
+---
+interface Props {
+  tone?: 'light' | 'dark';
+}
+
+const { tone = 'light' } = Astro.props;
+---
+
+<canvas class="pattern pointer-events-none absolute inset-0 size-full" data-cross-pattern data-tone={tone} aria-hidden="true"></canvas>
+<span class="pattern-cursor pointer-events-none absolute top-0 left-0 z-10 size-2.5 -translate-1/2 rounded-full bg-[#f32a77]" data-cross-cursor aria-hidden="true" hidden></span>
 
 <style>
+  .pattern {
+    --pattern-ink: #0000001c;
+  }
+
+  .pattern[data-tone='dark'] {
+    --pattern-ink: #f3eef028;
+  }
+
   .pattern:not([data-ready]) {
-    background-image: conic-gradient(at 2px 2px, transparent 0 75%, #0000001c 0);
+    background-image: conic-gradient(at 2px 2px, transparent 0 75%, var(--pattern-ink) 0);
     background-size: 5px 5px;
+  }
+
+  .pattern[data-tone='dark'] + .pattern-cursor {
+    box-shadow: 0 0 1rem #f32a77cc;
   }
 </style>
 
@@ -28,6 +48,7 @@
     cursor: HTMLElement,
     titleEffect?: TitleEffect,
   ) {
+    const ink = getComputedStyle(canvas).getPropertyValue('--pattern-ink').trim();
     let columns = 0;
     let rows = 0;
     let scaleX = 1;
@@ -53,7 +74,7 @@
       const bottom = Math.round((top + cellSize) * scaleY);
 
       context.clearRect(x, y, right - x, bottom - y);
-      context.fillStyle = '#0000001c';
+      context.fillStyle = ink;
       context.fillRect(x, y, dotRight - x, dotBottom - y);
       if (bridges[index]) context.fillRect(dotRight, dotBottom, right - dotRight, bottom - dotBottom);
 
