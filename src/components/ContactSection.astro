@@ -1,4 +1,5 @@
 ---
+import { bookingUrl } from '../lib/analytics';
 import HeroPattern from './HeroPattern.astro';
 
 interface Props {
@@ -57,8 +58,8 @@ const height = Math.max(...blocks.map(({ y }) => y)) - top + 1;
   <div class="contact-copy relative">
     <h2 id="contact-title" class="contact-title font-hero font-medium text-balance">{title}</h2>
     <div class="contact-actions">
-      <a class="contact-action font-mono focus-visible:outline-[#292929]" href={`mailto:${email}`} data-contact-email>{action}</a>
-      <a class="contact-action contact-action-secondary font-mono focus-visible:outline-[#292929]" href="https://cal.com/importa">{bookingAction}</a>
+      <a class="contact-action font-mono focus-visible:outline-[#292929]" href={`mailto:${email}`} data-contact-email data-track-event="contact_click" data-track-placement="contact_section" data-track-channel="email">{action}</a>
+      <a class="contact-action contact-action-secondary font-mono focus-visible:outline-[#292929]" href={bookingUrl} data-track-event="booking_click" data-track-placement="contact_section">{bookingAction}</a>
     </div>
   </div>
 </section>

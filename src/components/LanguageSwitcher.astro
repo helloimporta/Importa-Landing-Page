@@ -18,6 +18,9 @@ const languageNames = { en: 'English', es: 'Español' };
       class="grid min-h-8 min-w-8 place-items-center rounded px-1.5 text-[#505050] hover:bg-white aria-[current=page]:bg-white aria-[current=page]:text-[#262626]"
       href={paths?.[language] ?? getRelativeLocaleUrl(language)}
       hreflang={language}
+      data-track-event={locale !== language ? 'language_switch' : undefined}
+      data-track-from_locale={locale}
+      data-track-to_locale={language}
       lang={language}
       aria-label={languageNames[language]}
       aria-current={locale === language ? 'page' : undefined}

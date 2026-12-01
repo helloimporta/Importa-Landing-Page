@@ -1,4 +1,5 @@
 ---
+import { bookingUrl } from '../lib/analytics';
 import { getRelativeLocaleUrl } from 'astro:i18n';
 import { projectEnquiryCopy } from '../content/contact';
 import { contactEmail, type Locale } from '../content/landing';
@@ -13,7 +14,6 @@ interface Props {
 const { locale } = Astro.props;
 const copy = projectEnquiryCopy[locale];
 const email = contactEmail[locale];
-const bookingUrl = 'https://cal.com/importa';
 const privacy = legalCopy[locale].documents.privacy;
 ---
 
@@ -21,9 +21,9 @@ const privacy = legalCopy[locale].documents.privacy;
   <div class="enquiry-intro">
     <h3 id="enquiry-title" class="font-hero font-medium">{copy.title}</h3>
     <p>{copy.description}</p>
-    <p>{copy.emailIntro}{' '}<a href={`mailto:${email}`}>{email}</a>.</p>
-    <p><a href={bookingUrl} target="_blank" rel="noopener">{copy.bookingAction}</a></p>
-    <p>{copy.whatsappIntro}{' '}<a href="https://wa.me/51933115947">WhatsApp</a>.</p>
+    <p>{copy.emailIntro}{' '}<a href={`mailto:${email}`} data-track-event="contact_click" data-track-placement="enquiry_intro" data-track-channel="email">{email}</a>.</p>
+    <p><a href={bookingUrl} target="_blank" rel="noopener" data-track-event="booking_click" data-track-placement="enquiry_intro">{copy.bookingAction}</a></p>
+    <p>{copy.whatsappIntro}{' '}<a href="https://wa.me/51933115947" data-track-event="contact_click" data-track-placement="enquiry_intro" data-track-channel="whatsapp">WhatsApp</a>.</p>
   </div>
 
   <div class="enquiry-card">
@@ -123,7 +123,7 @@ const privacy = legalCopy[locale].documents.privacy;
       <div>
         <h4 class="font-hero font-medium" tabindex="-1" aria-describedby="enquiry-confirmation-message">{copy.sent}</h4>
         <p id="enquiry-confirmation-message">{copy.sentMessage}</p>
-        <p><a href={bookingUrl} target="_blank" rel="noopener">{copy.bookingAction}</a>{' '}{copy.bookingTiming}</p>
+        <p><a href={bookingUrl} target="_blank" rel="noopener" data-track-event="booking_click" data-track-placement="enquiry_confirmation">{copy.bookingAction}</a>{' '}{copy.bookingTiming}</p>
       </div>
       <button class="send-another" type="button">{copy.sendAnother}</button>
     </div>
@@ -392,6 +392,7 @@ const privacy = legalCopy[locale].documents.privacy;
 
 <script>
   import { actions, isInputError } from 'astro:actions';
+  import { trackEvent } from '../lib/analytics';
 
   const setStepDisabled = (step: HTMLFieldSetElement, disabled: boolean) => {
     step.disabled = disabled;
@@ -423,6 +424,14 @@ const privacy = legalCopy[locale].documents.privacy;
     const sendAnother = confirmation.querySelector<HTMLButtonElement>('.send-another')!;
     let companyDetailsEntered = false;
     let sending = false;
+    let started = false;
+
+    const trackStart = () => {
+      if (started) return;
+      started = true;
+      trackEvent('enquiry_start');
+    };
+
     let lastSubmission: { values: string; id: string } | undefined;
 
     const updateSteps = () => {
@@ -458,6 +467,8 @@ const privacy = legalCopy[locale].documents.privacy;
       }
       input.set('submissionId', lastSubmission.id);
 
+      trackStart();
+      trackEvent('enquiry_submit_attempt');
       sending = true;
       send.textContent = send.dataset.sending!;
       result.textContent = '';
@@ -466,27 +477,38 @@ const privacy = legalCopy[locale].documents.privacy;
       try {
         const { error } = await actions.sendEnquiry(input);
         if (error) {
-          result.textContent = isInputError(error) ? result.dataset.invalid! : result.dataset.failed!;
+          const invalid = isInputError(error);
+          trackEvent('enquiry_submit_error', { reason: invalid ? 'validation' : 'delivery' });
+          result.textContent = invalid ? result.dataset.invalid! : result.dataset.failed!;
           return;
         }
-
-        lastSubmission = undefined;
-        if (JSON.stringify([...new FormData(form)]) === values) form.reset();
-        form.querySelector<HTMLElement>(':popover-open')?.hidePopover();
-        form.inert = true;
-        confirmation.hidden = false;
-        confirmationTitle.focus();
       } catch {
+        trackEvent('enquiry_submit_error', { reason: 'delivery' });
         result.textContent = result.dataset.failed!;
+        return;
       } finally {
         sending = false;
         send.textContent = send.dataset.send!;
         updateSteps();
       }
+
+      trackEvent('enquiry_submit_success');
+      started = false;
+      lastSubmission = undefined;
+      if (JSON.stringify([...new FormData(form)]) === values) form.reset();
+      form.querySelector<HTMLElement>(':popover-open')?.hidePopover();
+      form.inert = true;
+      confirmation.hidden = false;
+      confirmationTitle.focus();
     });
 
-    form.addEventListener('input', updateSteps);
-    form.addEventListener('change', updateSteps);
+    const onEdit = () => {
+      trackStart();
+      updateSteps();
+    };
+
+    form.addEventListener('input', onEdit);
+    form.addEventListener('change', onEdit);
     form.addEventListener('reset', (event) => {
       requestAnimationFrame(() => {
         if (event.defaultPrevented) return;

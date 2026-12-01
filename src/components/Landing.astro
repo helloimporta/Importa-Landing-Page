@@ -78,6 +78,7 @@ const structuredData = {
     <div class="flex items-center gap-2.5 font-mono text-[0.6875rem] font-semibold uppercase sm:gap-5 sm:text-xs">
       <a
         href="#contact-form"
+        data-track-event="cta_click" data-track-placement="header" data-track-target="contact_form"
         class="grid min-h-9 place-items-center rounded-md border border-[#292929] bg-lime px-2.5 text-center text-[#292929] motion-safe:transition-colors hover:bg-[#292929] hover:text-white focus-visible:outline-[#292929] sm:px-4"
       >
         {copy.hero.action}
@@ -104,7 +105,7 @@ const structuredData = {
             <p class="hero-description mx-auto max-w-[46ch] text-base leading-snug sm:text-xl">
               {copy.hero.description}
             </p>
-            <a href="#services" class="mt-5 inline-flex min-h-11 items-center text-sm underline underline-offset-4 focus-visible:outline-[#292929]">
+            <a href="#services" data-track-event="cta_click" data-track-placement="hero" data-track-target="services" class="mt-5 inline-flex min-h-11 items-center text-sm underline underline-offset-4 focus-visible:outline-[#292929]">
               {copy.hero.servicesAction}
             </a>
           </div>

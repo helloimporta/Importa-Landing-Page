@@ -39,12 +39,12 @@ const socialLinks = [
       })}
     </ul>
   </nav>
-  <a class="email-link" href={`mailto:${email}`}>{email}</a>
+  <a class="email-link" href={`mailto:${email}`} data-track-event="contact_click" data-track-placement="footer" data-track-channel="email">{email}</a>
   <details class="social-menu" data-social-menu>
     <summary>{socialsLabel}</summary>
     <ul class="social-links" role="list">
       {socialLinks.map(({ label, href }) => (
-        <li><a {href}>{label}</a></li>
+        <li><a {href} data-track-event="social_link_click" data-track-platform={label.toLowerCase()}>{label}</a></li>
       ))}
     </ul>
   </details>

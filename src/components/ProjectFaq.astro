@@ -17,12 +17,12 @@ const email = contactEmail[locale];
       <h2 id="faq-title" class="font-hero font-medium">{title}</h2>
       <p>
         {contactPrompt}<br />
-        <a href={`mailto:${email}`}>{contactAction}</a>
+        <a href={`mailto:${email}`} data-track-event="contact_click" data-track-placement="faq" data-track-channel="email">{contactAction}</a>
       </p>
     </header>
 
-    {questions.map(({ question, answer, link }) => (
-      <details>
+    {questions.map(({ id, question, answer, link }) => (
+      <details data-faq-id={id}>
         <summary>
           <span>{question}</span>
           <span class="faq-icon" aria-hidden="true"></span>
@@ -36,6 +36,23 @@ const email = contactEmail[locale];
     ))}
   </div>
 </section>
+
+<script>
+  import { trackEvent } from '../lib/analytics';
+
+  document.querySelectorAll<HTMLDetailsElement>('details[data-faq-id]').forEach((question) => {
+    const questionId = question.dataset.faqId;
+    if (!questionId) return;
+
+    const trackOpening = () => {
+      if (!question.open) return;
+      trackEvent('faq_open', { question_id: questionId });
+      question.removeEventListener('toggle', trackOpening);
+    };
+
+    question.addEventListener('toggle', trackOpening);
+  });
+</script>
 
 <style>
   .faq {

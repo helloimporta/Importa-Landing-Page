@@ -36,6 +36,29 @@ const ogAlternateLocales = (Object.keys(localizedPaths) as Props['lang'][])
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width" />
+		<script is:inline>
+			const campaignKeys = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'];
+
+			window.umamiConfig = {
+				beforeSend(_type, payload) {
+					const url = new URL(payload.url, location.origin);
+					for (const key of new Set(url.searchParams.keys())) {
+						const value = url.searchParams.get(key);
+						url.searchParams.delete(key);
+						if (campaignKeys.includes(key) && /^[a-z0-9][a-z0-9._-]{0,63}$/i.test(value)) {
+							url.searchParams.set(key, value);
+						}
+					}
+					url.hash = '';
+					payload.url = url.href;
+					if (payload.referrer) {
+						payload.referrer = new URL(payload.referrer, location.origin).origin;
+					}
+					return payload;
+				},
+			};
+		</script>
+		<script is:inline defer src="https://cloud.umami.is/script.js" data-website-id="188d33e8-9178-4271-b536-f9874cd2e008" data-exclude-hash="true" data-do-not-track="true"></script>
 		{Astro.url.pathname === rootPath && (
 			<script define:vars={{ defaultLocale, localePreferenceKey, localizedPaths, rootPath }}>
 				if (location.pathname === rootPath) {
@@ -134,3 +157,29 @@ const ogAlternateLocales = (Object.keys(localizedPaths) as Props['lang'][])
 		<PageScrollbar label={lang === 'es' ? 'Desplazamiento de la página' : 'Page scroll'} />
 	</body>
 </html>
+
+<script>
+	import { trackEvent } from '../lib/analytics';
+
+	// Umami's built-in link attributes can defer navigation until tracking finishes.
+	function trackLink(event: MouseEvent) {
+		const link = event.target instanceof Element && event.target.closest('a[data-track-event]');
+		if (!link) return;
+
+		const name = link.getAttribute('data-track-event');
+		if (!name) return;
+
+		const properties: Record<string, string> = {};
+		for (const { name: attribute, value } of link.attributes) {
+			if (attribute.startsWith('data-track-') && attribute !== 'data-track-event') {
+				properties[attribute.slice('data-track-'.length)] = value;
+			}
+		}
+		trackEvent(name, properties);
+	}
+
+	document.addEventListener('click', trackLink);
+	document.addEventListener('auxclick', (event) => {
+		if (event.button === 1) trackLink(event);
+	});
+</script>
