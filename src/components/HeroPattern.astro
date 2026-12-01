@@ -19,15 +19,12 @@ const { tone = 'light', mobileWave = false } = Astro.props;
 <style>
   .pattern {
     --pattern-ink: #0000001c;
+    background-image: conic-gradient(at 2px 2px, transparent 0 75%, var(--pattern-ink) 0);
+    background-size: 5px 5px;
   }
 
   .pattern[data-tone='dark'] {
     --pattern-ink: #f4f4f428;
-  }
-
-  .pattern:not([data-ready]) {
-    background-image: conic-gradient(at 2px 2px, transparent 0 75%, var(--pattern-ink) 0);
-    background-size: 5px 5px;
   }
 
   .pattern-cursor {
@@ -57,6 +54,8 @@ const { tone = 'light', mobileWave = false } = Astro.props;
     canvas: HTMLCanvasElement,
     context: CanvasRenderingContext2D,
     cursor: HTMLElement,
+    animate: boolean,
+    canHover: boolean,
     titleEffect?: TitleEffect,
   ) {
     const patternStyle = getComputedStyle(canvas);
@@ -66,6 +65,9 @@ const { tone = 'light', mobileWave = false } = Astro.props;
     let rows = 0;
     let scaleX = 1;
     let scaleY = 1;
+    let width = 0;
+    let height = 0;
+    let pixelRatio = 0;
     let bridges = new Uint8Array(0);
     let jitter = new Float32Array(0);
     let waveTime = 0;
@@ -87,9 +89,9 @@ const { tone = 'light', mobileWave = false } = Astro.props;
       const bottom = Math.round((top + cellSize) * scaleY);
 
       context.clearRect(x, y, right - x, bottom - y);
-      context.fillStyle = ink;
-      context.fillRect(x, y, dotRight - x, dotBottom - y);
-      if (bridges[index]) context.fillRect(dotRight, dotBottom, right - dotRight, bottom - dotBottom);
+      if (bridges[index]) {
+        context.fillRect(dotRight, dotBottom, right - dotRight, bottom - dotBottom);
+      }
 
       if (accentOpacity <= 0) return;
       context.fillStyle = accent;
@@ -97,14 +99,20 @@ const { tone = 'light', mobileWave = false } = Astro.props;
       context.fillRect(x, y, dotRight - x, dotBottom - y);
       if (bridges[index]) context.fillRect(dotRight, dotBottom, right - dotRight, bottom - dotBottom);
       context.globalAlpha = 1;
+      context.fillStyle = ink;
     }
 
-    function drawWave() {
+    function drawWave(initial = false) {
       const travel = waveTime * 0.85;
+      if (initial) context.beginPath();
+
       for (let row = 0; row < rows; row++) {
         const parity = row % 2;
         const threshold = parity === 0 ? -0.04 : 0.3;
         const bend = 1.15 * Math.sin(row * 0.039 + waveTime * 0.32);
+        const top = Math.round((row * cellSize + dotSize) * scaleY);
+        const height = Math.round((row + 1) * cellSize * scaleY) - top;
+
         // Alternate the bridges so neighboring dots form an X where a wave passes.
         for (let column = parity; column < columns; column += 2) {
           const index = row * columns + column;
@@ -114,31 +122,53 @@ const { tone = 'light', mobileWave = false } = Astro.props;
           const next = Number(crest + ripple + 0.19 * edge ** 2 + jitter[index] > threshold);
           if (bridges[index] === next) continue;
           bridges[index] = next;
-          drawCell(index, trail.get(index)?.painted);
+
+          const mark = trail.get(index);
+          if (mark?.painted) {
+            drawCell(index, mark.painted);
+            continue;
+          }
+
+          const left = Math.round((column * cellSize + dotSize) * scaleX);
+          const width = Math.round((column + 1) * cellSize * scaleX) - left;
+          if (initial) {
+            context.rect(left, top, width, height);
+          } else if (next) {
+            context.fillRect(left, top, width, height);
+          } else {
+            context.clearRect(left, top, width, height);
+          }
         }
+      }
+      if (initial) {
+        context.fill();
+        context.beginPath();
       }
     }
 
-    function resize() {
-      const { width, height } = canvas.getBoundingClientRect();
-      if (!width || !height) return;
+    function resize({ width: nextWidth, height: nextHeight }: DOMRectReadOnly) {
+      if (!nextWidth || !nextHeight) return;
+      const ratio = Math.min(window.devicePixelRatio, 2, Math.sqrt(8_000_000 / (nextWidth * nextHeight)));
+      if (width === nextWidth && height === nextHeight && pixelRatio === ratio) return;
 
-      const ratio = Math.min(window.devicePixelRatio, 2, Math.sqrt(8_000_000 / (width * height)));
+      width = nextWidth;
+      height = nextHeight;
+      pixelRatio = ratio;
       canvas.width = Math.round(width * ratio);
       canvas.height = Math.round(height * ratio);
+      context.fillStyle = ink;
       scaleX = canvas.width / width;
       scaleY = canvas.height / height;
       columns = Math.ceil(width / cellSize);
       rows = Math.ceil(height / cellSize);
       bridges = new Uint8Array(columns * rows);
-      jitter = Float32Array.from(bridges, () => (Math.random() - 0.5) * 0.072);
+      jitter = new Float32Array(bridges.length);
+      for (let index = 0; index < jitter.length; index++) {
+        jitter[index] = (Math.random() - 0.5) * 0.072;
+      }
       brushRadius = gsap.utils.clamp(37, maxBrushRadius, width * 0.095);
       resetTrail();
-
-      for (let index = 0; index < bridges.length; index++) drawCell(index);
-      drawWave();
-
-      canvas.dataset.ready = '';
+      drawWave(true);
     }
 
     function stamp(x: number, y: number, now: number) {
@@ -238,16 +268,14 @@ const { tone = 'light', mobileWave = false } = Astro.props;
       lastStamp = { ...follower };
     }
 
-    function drawTitle(bounds: DOMRect, now: number) {
+    function drawTitle(bounds: DOMRect, title: DOMRect | undefined, now: number) {
       if (!titleEffect) return;
       const { heading, tint } = titleEffect;
       while (trace.length > 0 && trace[0].expires <= now) trace.shift();
-      if (!trace.length) {
+      if (!trace.length || !title) {
         clearTitle();
         return;
       }
-
-      const title = heading.getBoundingClientRect();
 
       const masks: string[] = [];
       for (let index = trace.length - 1; index >= 0 && masks.length < 12; index--) {
@@ -281,90 +309,105 @@ const { tone = 'light', mobileWave = false } = Astro.props;
       if (!event.relatedTarget) pointer = undefined;
     }
 
-    resize();
-    new ResizeObserver(resize).observe(canvas);
+    const waveInterval = canHover ? 0.05 : 1 / 15;
+    const waveSpeed = canHover ? 1 : 0.6;
+    let lastWave: number | undefined;
+    let nextTrail = 0;
 
-    gsap.matchMedia().add({
-      motion: '(prefers-reduced-motion: no-preference)',
-      hover: '(hover: hover) and (pointer: fine)',
-    }, ({ conditions }) => {
-      if (!conditions?.motion) return;
+    function tick(time: number, delta: number) {
+      if (!columns) return;
 
-      const canHover = conditions.hover;
-      if (!canHover && !canvas.hasAttribute('data-mobile-wave')) return;
+      const elapsed = time - (lastWave ?? time);
+      if (lastWave === undefined || elapsed >= waveInterval) {
+        lastWave = time;
+        waveTime += elapsed * waveSpeed;
+        if (elapsed > 0) drawWave();
+      }
+      if (!canHover || (!pointer && !follower && trail.size === 0 && trace.length === 0)) return;
 
-      const waveInterval = canHover ? 0.05 : 1 / 15;
-      const waveSpeed = canHover ? 1 : 0.6;
-      let lastWave: number | undefined;
-      let nextTrail = 0;
+      const now = performance.now();
+      const bounds = canvas.getBoundingClientRect();
+      const title = time >= nextTrail ? titleEffect?.heading.getBoundingClientRect() : undefined;
+      follow(bounds, delta, now);
+      if (time < nextTrail) return;
+      nextTrail = time + 1 / 50;
 
-      function tick(time: number, delta: number) {
-        const elapsed = time - (lastWave ?? time);
-        if (lastWave === undefined || elapsed >= waveInterval) {
-          lastWave = time;
-          waveTime += elapsed * waveSpeed;
-          drawWave();
-        }
-        if (!canHover) return;
-        if (!pointer && !follower && trail.size === 0 && trace.length === 0) return;
-
-        const now = performance.now();
-        const bounds = canvas.getBoundingClientRect();
-        follow(bounds, delta, now);
-        if (time < nextTrail) return;
-        nextTrail = time + 1 / 50;
-
-        for (const [index, mark] of trail) {
-          const remaining = (mark.expires - now) / trailDuration;
-          if (remaining <= 0) {
-            trail.delete(index);
-            drawCell(index);
-          } else {
-            const accentOpacity = Math.round(mark.opacity * fade(remaining) * 48) / 48;
-            if (accentOpacity !== mark.painted) {
-              drawCell(index, accentOpacity);
-              mark.painted = accentOpacity;
-            }
+      for (const [index, mark] of trail) {
+        const remaining = (mark.expires - now) / trailDuration;
+        if (remaining <= 0) {
+          trail.delete(index);
+          drawCell(index);
+        } else {
+          const accentOpacity = Math.round(mark.opacity * fade(remaining) * 48) / 48;
+          if (accentOpacity !== mark.painted) {
+            drawCell(index, accentOpacity);
+            mark.painted = accentOpacity;
           }
         }
-        drawTitle(bounds, now);
       }
+      drawTitle(bounds, title, now);
+    }
 
-      const observer = new IntersectionObserver(([entry]) => {
-        if (entry.isIntersecting) {
-          gsap.ticker.add(tick);
-        } else {
-          gsap.ticker.remove(tick);
-          lastWave = undefined;
-          if (canHover) resetTrail(true);
-        }
-      });
-      observer.observe(canvas);
-      if (canHover) {
-        window.addEventListener('pointermove', move, { passive: true });
-        window.addEventListener('pointerout', leave);
-      }
-
-      return () => {
-        observer.disconnect();
-        gsap.ticker.remove(tick);
+    const resizeObserver = new ResizeObserver(([entry]) => resize(entry.contentRect));
+    return (visible: boolean) => {
+      if (visible) {
+        resizeObserver.observe(canvas);
+        if (animate) gsap.ticker.add(tick);
         if (canHover) {
-          window.removeEventListener('pointermove', move);
-          window.removeEventListener('pointerout', leave);
-          resetTrail(true);
+          window.addEventListener('pointermove', move, { passive: true });
+          window.addEventListener('pointerout', leave);
         }
-      };
-    });
+        return;
+      }
+
+      resizeObserver.disconnect();
+      gsap.ticker.remove(tick);
+      lastWave = undefined;
+      if (canHover) {
+        window.removeEventListener('pointermove', move);
+        window.removeEventListener('pointerout', leave);
+        resetTrail(true);
+      }
+    };
   }
 
   document.querySelectorAll<HTMLCanvasElement>('[data-cross-pattern]').forEach((canvas) => {
     const surface = canvas.parentElement;
     const cursor = surface?.querySelector<HTMLElement>('[data-cross-cursor]');
-    const context = canvas.getContext('2d');
-    if (!cursor || !context) return;
+    if (!cursor) return;
 
     const heading = surface?.querySelector<HTMLElement>('#hero-title');
     const tint = heading?.querySelector<HTMLElement>('[data-hero-title-tint]');
-    drawPattern(canvas, context, cursor, heading && tint ? { heading, tint } : undefined);
+    gsap.matchMedia().add({
+      all: 'all',
+      motion: '(prefers-reduced-motion: no-preference)',
+      hover: '(hover: hover) and (pointer: fine)',
+    }, ({ conditions }) => {
+      if (!conditions) return;
+      const canHover = conditions.motion && conditions.hover;
+      const animate = conditions.motion && (canHover || canvas.hasAttribute('data-mobile-wave'));
+
+      let setVisible: ReturnType<typeof drawPattern> | undefined;
+      const observer = new IntersectionObserver(([entry]) => {
+        if (entry.isIntersecting && !setVisible) {
+          const context = canvas.getContext('2d');
+          if (!context) {
+            observer.disconnect();
+            return;
+          }
+          setVisible = drawPattern(canvas, context, cursor, animate, canHover, heading && tint ? { heading, tint } : undefined);
+        }
+        setVisible?.(entry.isIntersecting);
+      });
+      observer.observe(canvas);
+
+      return () => {
+        observer.disconnect();
+        if (!setVisible) return;
+        setVisible(false);
+        canvas.width = 1;
+        canvas.height = 1;
+      };
+    });
   });
 </script>
