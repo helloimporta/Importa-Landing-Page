@@ -147,8 +147,8 @@
     }
 
     #x-preview {
-      --avatar-top: 64%;
-      --avatar-left: 4%;
+      --avatar-top: 66%;
+      --avatar-left: 2.2%;
       --avatar-width: 22%;
       --avatar-radius: 50%;
     }
@@ -429,7 +429,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           <a class="control" data-download="youtube" href="importa-youtube.png" download aria-label="Descargar portada de YouTube en PNG">Descargar PNG</a>
         </header>
         <div class="preview" id="youtube-preview">
-          <canvas id="youtube" width="2560" height="1440" role="img" aria-label="Portada de YouTube. Importa. Tecnología para lo que importa."></canvas>
+          <canvas id="youtube" width="2560" height="1440" role="img" aria-label="Portada de YouTube. Tecnología para lo que importa."></canvas>
         </div>
         <div class="card-footer">
           <span id="youtube-view-label">Vista completa</span>
@@ -446,7 +446,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           <a class="control" data-download="linkedin" href="importa-linkedin.png" download aria-label="Descargar portada de LinkedIn en PNG">Descargar PNG</a>
         </header>
         <div class="preview" id="linkedin-preview">
-          <canvas id="linkedin" width="1512" height="256" role="img" aria-label="Portada de LinkedIn. Importa. Tecnología para lo que importa."></canvas>
+          <canvas id="linkedin" width="1512" height="256" role="img" aria-label="Portada de LinkedIn. Tecnología para lo que importa."></canvas>
         </div>
       </section>
 
@@ -459,7 +459,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           <a class="control" data-download="x" href="importa-x.png" download aria-label="Descargar portada de X en PNG">Descargar PNG</a>
         </header>
         <div class="preview" id="x-preview">
-          <canvas id="x" width="1500" height="500" role="img" aria-label="Portada de X. Importa. Tecnología para lo que importa."></canvas>
+          <canvas id="x" width="1500" height="500" role="img" aria-label="Portada de X. Tecnología para lo que importa."></canvas>
         </div>
       </section>
     </div>
@@ -471,183 +471,64 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     const ink = "#292929";
     const lime = "#d7ff1e";
     const headline = ["Tecnología para", "lo que importa."];
+    const singleLineHeadline = headline.join(" ");
     const logo = document.getElementById("brand-logo");
-    const layouts = {
-      // YouTube positions are inside the central mobile crop of the larger image.
-      youtube: {
-        brand: { x: 585, y: 558, size: 78 },
-        message: { x: 1056, size: 92 },
-        illustration: { x: 1857, scale: .92 },
-        patternScale: 1.48,
-      },
-      linkedin: {
-        brand: { x: 54, y: 29, size: 46 },
-        message: { x: 753, size: 66 },
-        illustration: { x: 1326, scale: .58 },
-        patternScale: 1,
-      },
-      x: {
-        brand: { x: 80, y: 83, size: 65 },
-        message: { x: 662, size: 80 },
-        illustration: { x: 1298, scale: .73 },
-        patternScale: 1.12,
-      },
-    };
 
-    function drawBackdrop(context, width, height, artX, artY, scale) {
-      const gray = context.createRadialGradient(width * .48, height * .46, 0,
-        width * .48, height * .46, Math.hypot(width, height) * .58);
-      gray.addColorStop(0, "#f3f3f3");
-      gray.addColorStop(.55, "#ebebeb");
-      gray.addColorStop(1, "#dedede");
-      context.fillStyle = gray;
-      context.fillRect(0, 0, width, height);
-
-      const step = Math.round(7 * scale);
-      const dot = Math.round(step * .37);
-      for (let y = 0; y < height; y += step) {
-        for (let x = 0; x < width; x += step) {
-          const columns = Math.cos(x / (79 * scale) + .55 * Math.sin(y / (81 * scale)));
-          const edges = .35 + 1.4 * Math.abs(x / width - .49);
-          const dx = (x - artX) / scale;
-          const dy = (y - artY) / scale;
-          const trail = Math.exp(-((dx / 213) ** 2 + ((dy + dx * .27) / 86) ** 2));
-          const bridge = columns > .23 && ((x + y) / step) % 2 === 0;
-          const isLime = trail * (.78 + columns * .22) > .34;
-
-          context.fillStyle = isLime ? "#b8dc00" : ink;
-          context.globalAlpha = isLime ? trail * .82 : edges * (.12 + .04 * columns);
-          context.fillRect(x, y, dot, dot);
-          if (bridge) context.fillRect(x + dot, y + dot, step - dot, step - dot);
-        }
-      }
-      context.globalAlpha = 1;
-    }
-
-    function drawTile(context, x, y, size, fill) {
-      context.beginPath();
-      context.roundRect(x - size / 2, y - size / 2, size, size, size * .19);
-      context.fillStyle = fill;
-      context.fill();
-      context.strokeStyle = ink;
-      context.stroke();
-    }
-
-    function drawIllustration(context, x, y, scale) {
-      context.save();
-      context.translate(x, y);
-      context.scale(scale, scale);
-      context.lineWidth = 1.5;
-      context.lineCap = "round";
-      context.lineJoin = "round";
-
-      // One continuous path ties the code, AI and automation symbols together.
-      context.strokeStyle = "#5e6250";
-      context.beginPath();
-      context.moveTo(-118, -25);
-      context.lineTo(-76, -25);
-      context.lineTo(-47, 4);
-      context.lineTo(47, 4);
-      context.lineTo(78, 35);
-      context.lineTo(142, 35);
-      context.moveTo(-100, 39);
-      context.lineTo(-67, 39);
-      context.lineTo(-47, 19);
-      context.lineTo(-47, 4);
-      context.moveTo(47, 4);
-      context.lineTo(69, -18);
-      context.lineTo(69, -40);
-      context.lineTo(109, -40);
-      context.stroke();
-
-      for (const [px, py] of [[-118, -25], [142, 35]]) {
-        context.beginPath();
-        context.arc(px, py, 3.5, 0, Math.PI * 2);
-        context.fillStyle = ink;
-        context.fill();
-      }
-
-      drawTile(context, -104, 39, 56, "#f5f5f1");
-      drawTile(context, 0, 4, 92, ink);
-      drawTile(context, 109, -40, 56, "#f5f5f1");
-
-      context.strokeStyle = ink;
-      context.lineWidth = 2.5;
-      context.beginPath();
-      context.moveTo(-114, 32);
-      context.lineTo(-121, 39);
-      context.lineTo(-114, 46);
-      context.moveTo(-94, 32);
-      context.lineTo(-87, 39);
-      context.lineTo(-94, 46);
-      context.moveTo(-101, 29);
-      context.lineTo(-107, 49);
-      context.stroke();
-
-      context.beginPath();
-      context.moveTo(97, -47);
-      context.lineTo(115, -47);
-      context.quadraticCurveTo(122, -47, 122, -40);
-      context.quadraticCurveTo(122, -33, 115, -33);
-      context.lineTo(103, -33);
-      context.stroke();
-      context.fillStyle = ink;
-      for (const [px, py] of [[97, -47], [103, -33]]) {
-        context.beginPath();
-        context.arc(px, py, 3.5, 0, Math.PI * 2);
-        context.fill();
-      }
-
-      context.fillStyle = lime;
-      context.beginPath();
-      context.moveTo(1, -24);
-      context.quadraticCurveTo(5, 0, 29, 4);
-      context.quadraticCurveTo(5, 8, 1, 32);
-      context.quadraticCurveTo(-3, 8, -27, 4);
-      context.quadraticCurveTo(-3, 0, 1, -24);
-      context.fill();
-      context.fillRect(24, -23, 4, 4);
-      context.fillRect(-27, 23, 4, 4);
-      context.restore();
-    }
-
-    function drawBrand(context, { x, y, size }) {
-      context.save();
-      context.beginPath();
-      context.roundRect(x, y, size, size, size * .19);
-      context.clip();
-      context.drawImage(logo, x, y, size, size);
-      context.restore();
-
-      context.fillStyle = ink;
-      context.font = `560 ${size * 1.12}px Urbanist, sans-serif`;
-      context.letterSpacing = `${size * -.045}px`;
-      context.fillText("Importa", x + size * 1.24, y + size * .83);
-    }
-
-    function drawBanner(canvas, { brand, message, illustration, patternScale }) {
+    function drawMinimalBanner(canvas, {
+      x,
+      accentY,
+      align = "left",
+      fontSize = 150,
+      accentWidth = 68,
+      accentHeight = 9,
+      lines = headline,
+    }) {
       const context = canvas.getContext("2d", { alpha: false });
-      const middle = canvas.height / 2;
-      drawBackdrop(context, canvas.width, canvas.height, illustration.x, middle, patternScale);
-      drawBrand(context, brand);
+      context.fillStyle = "#f1f1f1";
+      context.fillRect(0, 0, canvas.width, canvas.height);
+
+      const accentX = align === "center" ? x - accentWidth / 2 : x;
+      context.fillStyle = lime;
+      context.fillRect(accentX, accentY, accentWidth, accentHeight);
 
       context.fillStyle = ink;
-      context.font = `560 ${message.size}px Urbanist, sans-serif`;
-      context.letterSpacing = `${message.size * -.054}px`;
-      context.fillText(headline[0], message.x, middle - message.size * .12);
-      context.fillText(headline[1], message.x, middle + message.size * .85);
-
-      drawIllustration(context, illustration.x, middle, illustration.scale);
+      context.font = `600 ${fontSize}px Urbanist, sans-serif`;
+      context.letterSpacing = `${fontSize * -.05}px`;
+      context.textAlign = align;
+      const firstBaseline = accentY + Math.round(fontSize * 145 / 150);
+      const lineHeight = Math.round(fontSize * 133 / 150);
+      for (const [index, line] of lines.entries()) {
+        context.fillText(line, x, firstBaseline + index * lineHeight);
+      }
     }
 
     async function showBanners() {
       await Promise.all([
         logo.decode(),
-        document.fonts.load("560 92px Urbanist", `Importa ${headline.join(" ")}`),
+        document.fonts.load("600 150px Urbanist", singleLineHeadline),
       ]);
-      for (const [platform, layout] of Object.entries(layouts)) {
+      const renderers = {
+        youtube: (canvas) => drawMinimalBanner(canvas, {
+          x: canvas.width / 2,
+          // The accent and headline occupy 315 px of the central crop.
+          accentY: canvas.height / 2 - 157,
+          align: "center",
+        }),
+        linkedin: (canvas) => drawMinimalBanner(canvas, {
+          // Leave room on the left for the page logo.
+          x: 890,
+          accentY: 85,
+          align: "center",
+          fontSize: 72,
+          accentWidth: 52,
+          accentHeight: 6,
+          lines: [singleLineHeadline],
+        }),
+        x: (canvas) => drawMinimalBanner(canvas, { x: 390, accentY: 87 }),
+      };
+      for (const [platform, render] of Object.entries(renderers)) {
         const canvas = document.getElementById(platform);
-        drawBanner(canvas, layout);
+        render(canvas);
         canvas.dataset.ready = "";
 
         const download = document.querySelector(`[data-download="${platform}"]`);
