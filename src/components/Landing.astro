@@ -1,6 +1,6 @@
 ---
 import { getAbsoluteLocaleUrl, getRelativeLocaleUrl } from 'astro:i18n';
-import { contactEmail, landingCopy, type Locale } from '../content/landing';
+import { contactEmail, landingCopy, socialLinks, type Locale } from '../content/landing';
 import Layout from '../layouts/Layout.astro';
 import ApproachSection from './ApproachSection.astro';
 import ContactIntro from './ContactIntro.astro';
@@ -33,6 +33,7 @@ const structuredData = {
       name: 'Importa',
       url: homeUrl,
       logo: new URL('/logo.jpg', homeUrl).href,
+      sameAs: socialLinks.map(({ href }) => href),
     },
     {
       '@type': 'WebSite',

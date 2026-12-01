@@ -7,6 +7,14 @@ export const contactEmail: Record<Locale, string> = {
   es: 'hola@importa.pro',
 };
 
+export const socialLinks = [
+  { label: 'LinkedIn', href: 'https://www.linkedin.com/company/importapro/' },
+  { label: 'YouTube', href: 'https://www.youtube.com/@helloimporta' },
+  { label: 'X', href: 'https://x.com/helloimporta' },
+  { label: 'Instagram', href: 'https://www.instagram.com/helloimporta/' },
+  { label: 'GitHub', href: 'https://github.com/helloimporta' },
+];
+
 export const approachCards = [
   {
     principle: 'Understand',

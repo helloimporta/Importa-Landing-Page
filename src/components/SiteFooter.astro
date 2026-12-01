@@ -1,7 +1,7 @@
 ---
 import { getRelativeLocaleUrl } from 'astro:i18n';
 import { legalCopy, legalDocuments, type LegalDocument } from '../content/legal';
-import { contactEmail, type Locale } from '../content/landing';
+import { contactEmail, socialLinks, type Locale } from '../content/landing';
 
 interface Props {
   locale: Locale;
@@ -12,13 +12,6 @@ const { locale, currentPage } = Astro.props;
 const copy = legalCopy[locale];
 const email = contactEmail[locale];
 const socialsLabel = locale === 'es' ? 'Redes' : 'Socials';
-const socialLinks = [
-  { label: 'LinkedIn', href: 'https://www.linkedin.com/company/importapro/' },
-  { label: 'YouTube', href: 'https://www.youtube.com/@helloimporta' },
-  { label: 'X', href: 'https://x.com/helloimporta' },
-  { label: 'Instagram', href: 'https://www.instagram.com/helloimporta/' },
-  { label: 'GitHub', href: 'https://github.com/helloimporta' },
-];
 ---
 
 <footer class="site-footer" data-site-footer>
