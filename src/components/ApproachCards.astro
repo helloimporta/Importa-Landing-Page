@@ -122,9 +122,8 @@ const { locale } = Astro.props;
   const cover = sequence?.querySelector<HTMLElement>('[data-approach-cover]');
   const hero = cover?.querySelector<HTMLElement>('[data-hero-curtain]');
   const curtain = sequence?.querySelector<HTMLElement>('[data-approach-curtain]');
-  const studio = curtain?.querySelector<HTMLElement>('[data-studio-sheet]');
 
-  if (sequence && stage && stack && intro && anchor && cover && hero && curtain && studio) {
+  if (sequence && stage && stack && intro && anchor && cover && hero && curtain) {
     const paths = [
       { side: 1, lift: 0.08, tilt: 10, rest: -2.2 },
       { side: -1, lift: 0.12, tilt: -12, rest: 1.6 },
@@ -164,17 +163,11 @@ const { locale } = Astro.props;
       };
     });
 
-    media.add({
-      deck: `${deckSpace} and (prefers-reduced-motion: no-preference)`,
-      touch: '(pointer: coarse)',
-    }, ({ conditions }) => {
-      if (!conditions?.deck) return;
-
+    media.add(`${deckSpace} and (prefers-reduced-motion: no-preference)`, () => {
       sequence.dataset.animated = '';
       stack.dataset.animated = '';
 
       const heroTravel = () => parseFloat(getComputedStyle(cover).paddingBlockEnd);
-      const studioTravel = () => parseFloat(getComputedStyle(curtain).paddingBlockStart);
 
       // Compensate part of the scroll while the hero uncovers the approach.
       gsap.fromTo(hero, { y: 0 }, {
@@ -282,41 +275,24 @@ const { locale } = Astro.props;
       // A real timeline segment reserves the final portion of the scroll for reading.
       timeline.to({}, { duration: 0.8 });
 
-      // The next section scrolls over the stage while the cards recede.
-      const studioEntrance = gsap.timeline({
+      // Keep the stack still while Services scrolls over it at the native rate.
+      gsap.to(stack, {
+        opacity: 0,
+        ease: 'none',
         scrollTrigger: {
           trigger: curtain,
           start: 'top bottom',
-          end: () => `top 8%-=${studioTravel()}`,
+          end: 'top 8%',
           scrub: true,
-          invalidateOnRefresh: true,
           onUpdate: ({ progress }) => {
-            const receding = progress > 0 && (conditions.touch || progress === 1);
-            if (conditions.touch) {
-              stack.toggleAttribute('data-receding', progress > 0 && progress < 1);
-            }
+            const receding = progress > 0;
+            stack.toggleAttribute('data-receding', receding && progress < 1);
             if (receding === stackReceding) return;
             stackReceding = receding;
             updateActiveArt();
           },
         },
       });
-
-      // Keep the foreground in native scroll on touch screens.
-      if (!conditions.touch) {
-        studioEntrance.fromTo(studio, { y: () => -studioTravel() }, { y: 0, duration: 1, ease: 'none' }, 0);
-        studioEntrance.to(stack, {
-          y: () => -Math.min(176, stage.clientHeight * 0.22),
-          scale: 0.94,
-          rotation: -1.2,
-          opacity: 0,
-          duration: 1,
-          ease: 'power1.inOut',
-        }, 0);
-      } else {
-        // Keep the card edges stationary while the native scroll covers them.
-        studioEntrance.to(stack, { opacity: 0, duration: 1, ease: 'none' }, 0);
-      }
 
       return () => {
         observer.disconnect();

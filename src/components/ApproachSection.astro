@@ -29,7 +29,7 @@ const { locale, title, description } = Astro.props;
   <div class="approach-curtain" data-approach-curtain>
     <div class="studio-cover" data-contact-cover>
       <div data-contact-sheet>
-        <div class="studio-sheet" data-studio-sheet>
+        <div class="studio-sheet">
           <slot name="next" />
         </div>
       </div>
@@ -75,12 +75,6 @@ const { locale, title, description } = Astro.props;
     z-index: 1;
     margin-block-start: calc((var(--card-count) * 0.98 + 0.45) * 100svh);
     pointer-events: none;
-  }
-
-  @media not (pointer: coarse) {
-    .approach-sequence[data-animated] .approach-curtain {
-      padding-block-start: 36svh;
-    }
   }
 
   @media (max-width: 47.999rem) {
