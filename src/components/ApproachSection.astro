@@ -74,8 +74,13 @@ const { locale, title, description } = Astro.props;
     position: relative;
     z-index: 1;
     margin-block-start: calc((var(--card-count) * 0.98 + 0.45) * 100svh);
-    padding-block-start: 36svh;
     pointer-events: none;
+  }
+
+  @media not (pointer: coarse) {
+    .approach-sequence[data-animated] .approach-curtain {
+      padding-block-start: 36svh;
+    }
   }
 
   @media (max-width: 47.999rem) {

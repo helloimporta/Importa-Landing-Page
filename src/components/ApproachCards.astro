@@ -160,7 +160,12 @@ const { locale } = Astro.props;
       };
     });
 
-    media.add(`${deckSpace} and (prefers-reduced-motion: no-preference)`, () => {
+    media.add({
+      deck: `${deckSpace} and (prefers-reduced-motion: no-preference)`,
+      touch: '(pointer: coarse)',
+    }, ({ conditions }) => {
+      if (!conditions?.deck) return;
+
       sequence.dataset.animated = '';
       stack.dataset.animated = '';
 
@@ -290,16 +295,19 @@ const { locale } = Astro.props;
         },
       });
 
-      studioEntrance
-        .fromTo(studio, { y: () => -studioTravel() }, { y: 0, duration: 1, ease: 'none' }, 0)
-        .to(stack, {
-          y: () => -Math.min(176, stage.clientHeight * 0.22),
-          scale: 0.94,
-          rotation: -1.2,
-          opacity: 0,
-          duration: 1,
-          ease: 'power1.inOut',
-        }, 0);
+      // Keep the foreground in native scroll on touch screens.
+      if (!conditions.touch) {
+        studioEntrance.fromTo(studio, { y: () => -studioTravel() }, { y: 0, duration: 1, ease: 'none' }, 0);
+      }
+
+      studioEntrance.to(stack, {
+        y: () => -Math.min(176, stage.clientHeight * 0.22),
+        scale: 0.94,
+        rotation: -1.2,
+        opacity: 0,
+        duration: 1,
+        ease: 'power1.inOut',
+      }, 0);
 
       return () => {
         observer.disconnect();
