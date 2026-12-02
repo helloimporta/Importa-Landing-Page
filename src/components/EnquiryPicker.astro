@@ -112,25 +112,18 @@ const Picker = kind === 'select' ? 'enquiry-select' : 'div';
 
   @media (prefers-reduced-motion: no-preference) {
     .picker-panel:popover-open[data-picker-side] {
-      animation: reveal-picker 150ms ease-out both;
-    }
-
-    .picker-panel[data-picker-side='below'] {
-      --picker-reveal-offset: -4px;
-    }
-
-    .picker-panel[data-picker-side='above'] {
-      --picker-reveal-offset: 4px;
+      animation: reveal-picker 150ms cubic-bezier(0.23, 1, 0.32, 1) both;
+      transform-origin: left center;
     }
 
     @keyframes reveal-picker {
       from {
         opacity: 0;
-        transform: translateY(var(--picker-reveal-offset));
+        transform: scale(0.97);
       }
       to {
         opacity: 1;
-        transform: translateY(0);
+        transform: scale(1);
       }
     }
   }

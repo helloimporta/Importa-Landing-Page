@@ -159,7 +159,7 @@ const email = contactEmail[locale];
 
   @media (prefers-reduced-motion: no-preference) {
     .faq-icon::after {
-      transition: transform 240ms ease;
+      transition: transform 240ms cubic-bezier(0.23, 1, 0.32, 1);
     }
 
     @supports selector(details::details-content) and (transition-behavior: allow-discrete) {
@@ -169,9 +169,9 @@ const email = contactEmail[locale];
         overflow: clip;
         opacity: 0;
         transition:
-          grid-template-rows 360ms cubic-bezier(0.25, 0.75, 0.25, 1),
+          grid-template-rows 240ms cubic-bezier(0.23, 1, 0.32, 1),
           opacity 240ms ease,
-          content-visibility 360ms allow-discrete;
+          content-visibility 240ms allow-discrete;
       }
 
       details[open]::details-content {

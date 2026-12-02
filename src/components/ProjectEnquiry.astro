@@ -196,19 +196,6 @@ const privacy = legalCopy[locale].documents.privacy;
     display: grid;
   }
 
-  @media (prefers-reduced-motion: no-preference) {
-    .enquiry-confirmation:not([hidden]) {
-      animation: enquiry-confirmation-in 320ms ease-out both;
-    }
-  }
-
-  @keyframes enquiry-confirmation-in {
-    from {
-      opacity: 0;
-      translate: 0 0.75rem;
-    }
-  }
-
   .enquiry-confirmation h4 {
     font-size: clamp(2.125rem, 4vw, 3.5rem);
     line-height: 1;
