@@ -53,6 +53,10 @@ const { locale } = Astro.props;
     pointer-events: none;
   }
 
+  .card-stack[data-receding] {
+    will-change: opacity;
+  }
+
   .card-stack[data-animated] .approach-card {
     grid-area: 1 / 1;
     inline-size: min(100%, 48rem);
@@ -186,12 +190,12 @@ const { locale } = Astro.props;
       });
 
       let sceneVisible = false;
-      let stackExited = false;
+      let stackReceding = false;
       let playingCard = -1;
       const updateActiveArt = () => {
         const time = timeline.time();
         const active = Math.min(cards.length - 1, Math.floor((time - dealStart - landingTime) / dealInterval));
-        const next = sceneVisible && !stackExited ? Math.max(-1, active) : -1;
+        const next = sceneVisible && !stackReceding ? Math.max(-1, active) : -1;
         if (next === playingCard) return;
         cards[playingCard]?.style.setProperty('--art-idle', 'paused');
         cards[next]?.style.setProperty('--art-idle', 'running');
@@ -287,9 +291,12 @@ const { locale } = Astro.props;
           scrub: true,
           invalidateOnRefresh: true,
           onUpdate: ({ progress }) => {
-            const exited = progress === 1;
-            if (exited === stackExited) return;
-            stackExited = exited;
+            const receding = progress > 0 && (conditions.touch || progress === 1);
+            if (conditions.touch) {
+              stack.toggleAttribute('data-receding', progress > 0 && progress < 1);
+            }
+            if (receding === stackReceding) return;
+            stackReceding = receding;
             updateActiveArt();
           },
         },
@@ -298,22 +305,25 @@ const { locale } = Astro.props;
       // Keep the foreground in native scroll on touch screens.
       if (!conditions.touch) {
         studioEntrance.fromTo(studio, { y: () => -studioTravel() }, { y: 0, duration: 1, ease: 'none' }, 0);
+        studioEntrance.to(stack, {
+          y: () => -Math.min(176, stage.clientHeight * 0.22),
+          scale: 0.94,
+          rotation: -1.2,
+          opacity: 0,
+          duration: 1,
+          ease: 'power1.inOut',
+        }, 0);
+      } else {
+        // Keep the card edges stationary while the native scroll covers them.
+        studioEntrance.to(stack, { opacity: 0, duration: 1, ease: 'none' }, 0);
       }
-
-      studioEntrance.to(stack, {
-        y: () => -Math.min(176, stage.clientHeight * 0.22),
-        scale: 0.94,
-        rotation: -1.2,
-        opacity: 0,
-        duration: 1,
-        ease: 'power1.inOut',
-      }, 0);
 
       return () => {
         observer.disconnect();
         cards.forEach((card) => card.style.removeProperty('--art-idle'));
         delete sequence.dataset.animated;
         delete stack.dataset.animated;
+        delete stack.dataset.receding;
       };
     });
 
